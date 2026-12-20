@@ -8,7 +8,7 @@
     </url>
     <url>
         <loc>https://yesnooracle.dev/privacy-policy.html</loc>
-        <lastmod>2026-11-07</lastmod>
+        <lastmod>2026-12-20</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>
     </url>
@@ -20,7 +20,7 @@
     </url>
     <url>
         <loc>https://yesnooracle.dev/about-us.html</loc>
-        <lastmod>2026-11-07</lastmod>
+        <lastmod>2026-12-20</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>
     </url>
@@ -34,7 +34,7 @@
     <!-- Blog -->
     <url>
         <loc>https://yesnooracle.dev/blog.html</loc>
-        <lastmod>2026-11-07</lastmod>
+        <lastmod>2026-12-21</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.9</priority>
     </url>
@@ -78,7 +78,7 @@
     <!-- Main Tools Page -->
     <url>
         <loc>https://yesnooracle.dev/decision-making-tools.html</loc>
-        <lastmod>2026-11-07</lastmod>
+        <lastmod>2026-12-20</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.9</priority>
     </url>
@@ -92,7 +92,7 @@
     </url>
     <url>
         <loc>https://yesnooracle.dev/coin-flip.html</loc>
-        <lastmod>2026-11-07</lastmod>
+        <lastmod>2026-12-20</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>
     </url>
@@ -244,8 +244,32 @@
     </url>
     <url>
         <loc>https://yesnooracle.dev/draw-lots.html</loc>
-        <lastmod>2026-11-07</lastmod>
+        <lastmod>2026-12-21</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://yesnooracle.dev/yes-no-questions.html</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://yesnooracle.dev/blog/yes-no-flip-coin-guide.html</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
+    <url>
+        <loc>https://yesnooracle.dev/blog/draw-lots-fairly.html</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
+    <url>
+        <loc>https://yesnooracle.dev/blog/draw-lots-team-grouping.html</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
     </url>
 </urlset>

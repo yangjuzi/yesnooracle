@@ -10,6 +10,7 @@ const divination = [
 const decision = [
   { href: "/yes-no-button", label: "Yes No Button" },
   { href: "/yes-no-wheel.html", label: "Yes No Wheel" },
+  { href: "/yes-no-questions.html", label: "Yes No Questions" },
   { href: "/decision-matrix.html", label: "Decision Matrix" },
   { href: "/pros-cons-tool.html", label: "Pros & Cons" },
   { href: "/decision-tree-tool.html", label: "Decision Tree" },

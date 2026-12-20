@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 const questions = [
   "Does he love me?",
   "Will I get the job?",
@@ -43,6 +45,11 @@ function QuestionPill({ q }: { q: string }) {
 }
 
 function MarqueeRow({ items, dir }: { items: string[]; dir: string }) {
+  // The seamless CSS loop needs a second copy of the row, but rendering it
+  // server-side puts a duplicate question list in the HTML source. Render
+  // the hidden copy only after mount so crawlers see a single list.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   return (
     <div className="marquee-mask" role="listitem">
       <div
@@ -53,11 +60,13 @@ function MarqueeRow({ items, dir }: { items: string[]; dir: string }) {
             <QuestionPill key={q} q={q} />
           ))}
         </div>
-        <div className="marquee-group" aria-hidden="true">
-          {items.map((q) => (
-            <QuestionPill key={`dup-${q}`} q={q} />
-          ))}
-        </div>
+        {mounted && (
+          <div className="marquee-group" aria-hidden="true">
+            {items.map((q) => (
+              <QuestionPill key={`dup-${q}`} q={q} />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -82,6 +91,15 @@ export default function TopQuestions() {
           <MarqueeRow key={i} items={row.items} dir={row.dir} />
         ))}
       </div>
+
+      <p className="mt-3 text-sm">
+        <a
+          href="/yes-no-questions.html"
+          className="text-purple-400 hover:text-pink-300 transition"
+        >
+          Browse 100+ yes or no questions by category →
+        </a>
+      </p>
 
       <style>{`
         .marquee-mask {

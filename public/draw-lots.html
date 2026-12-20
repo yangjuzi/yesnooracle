@@ -106,6 +106,7 @@
                 Draw
               </button>
               <div id="result-area" class="mt-4 text-xl font-bold min-h-[32px]"></div>
+              <p class="mt-3 text-xs text-gray-500">Randomly generated, for fairness and entertainment — not professional, legal, or financial advice.</p>
             </div>
           </div>
 
@@ -129,6 +130,32 @@
               <div class="bg-white/5 p-8 rounded-lg">
                   <h3 class="text-2xl font-semibold text-purple-400 mb-4">A Tradition Through History</h3>
                   <p>The practice of casting lots (*Cleromancy*) is mentioned in ancient texts across many cultures, including the Bible and Homer's *Iliad*, often to divide property or discover divine will. In ancient Athens, many government officials were chosen by lot from a pool of candidates, believing it to be a cornerstone of true democracy. This simple tool connects us to a long history of people seeking fair and unbiased ways to make choices.</p>
+              </div>
+
+              <div class="bg-white/5 p-8 rounded-lg">
+                  <h3 class="text-2xl font-semibold text-purple-400 mb-4">How Random Is This Tool, Really?</h3>
+                  <p>When you press "Draw", the tool doesn't rely on guesswork or a fixed pattern. It uses your browser's built-in cryptographically secure random number generator (the Web Crypto API), the same class of randomness browsers use for security tasks. Unlike simple mathematical formulas, which can fall into subtle repeating patterns, this source of randomness is designed so that no outcome can be predicted from the ones before it.</p>
+                  <p class="mt-3">Two things are worth knowing about any random draw. First, randomness is fair in the long run, not in every short run: with ten names in the hat, one person can legitimately be drawn twice while another waits. That is not a bug — it is what true fairness looks like, and it is exactly why drawing lots feels impartial to everyone involved. Second, the order in which you enter names or options has no effect on the result. Entering "Alice, Bob, Carol" gives the same odds as "Carol, Bob, Alice", so there is no advantage to being listed first.</p>
+                  <p class="mt-3">If you need draws that are auditable — for example, a public giveaway where winners must be verifiable — consider recording your participant list and the timestamp of each draw. That record, combined with the fact that the outcome comes from a secure random source, gives everyone a reasonable assurance that the result was not hand-picked.</p>
+              </div>
+
+              <div class="bg-white/5 p-8 rounded-lg">
+                  <h3 class="text-2xl font-semibold text-purple-400 mb-4">Frequently Asked Questions About Drawing Lots</h3>
+                  <p><strong>How many names or options can I add?</strong> Up to 30 in a single draw. For bigger groups, split them into rounds: draw a winner from each half, then draw between the round winners.</p>
+                  <p class="mt-3"><strong>Can I draw more than one winner?</strong> Yes — run the draw once per winner and remove each name after it is drawn, the same way you would pull physical lots out of a hat. This keeps every remaining name's odds equal.</p>
+                  <p class="mt-3"><strong>Is drawing lots the same as flipping a coin?</strong> They share the same principle, but they suit different jobs. A <a href="/coin-flip.html" class="text-purple-400 hover:text-pink-300">coin flip</a> is fastest for a two-option choice; drawing lots scales to any number of participants, which is why raffles, chore rosters, and team picks use lots instead of coins.</p>
+                  <p class="mt-3"><strong>What if people complain the result was "unlucky"?</strong> Agree on the rule before you draw: everyone commits to accepting the outcome in advance. Drawing lots works socially precisely because the decision is made before anyone knows who wins.</p>
+                  <p class="mt-3"><strong>Is this tool free?</strong> Yes, and there is nothing to sign up for. Enter your names, draw, and get on with your day.</p>
+              </div>
+
+              <div class="bg-white/5 p-8 rounded-lg text-center">
+                  <p class="text-gray-300">Want the full picture — three thousand years of lot-drawing history, the famous draws that went wrong, and what makes a draw genuinely fair? Read our guide:
+                  <a href="/blog/draw-lots-fairly.html" class="text-purple-400 hover:text-pink-300 font-semibold">How to Draw Lots Fairly →</a></p>
+              </div>
+
+              <div class="bg-white/5 p-8 rounded-lg text-center">
+                  <p class="text-gray-300">Organizing an event? Our practical walkthrough covers prize draws, team grouping, tournament brackets, and turn orders:
+                  <a href="/blog/draw-lots-team-grouping.html" class="text-purple-400 hover:text-pink-300 font-semibold">5 Ways to Use Draw Lots for Team Grouping and Prize Draws →</a></p>
               </div>
           </div>
         </div>
@@ -175,6 +202,7 @@
           <li><a href="/risk-assessment-tool.html" class="text-gray-400 hover:text-white">Risk Assessment</a></li>
           <li><a href="/values-alignment-tool.html" class="text-gray-400 hover:text-white">Values Alignment</a></li>
           <li><a href="/ten-ten-ten-tool.html" class="text-gray-400 hover:text-white">10-10-10 Rule</a></li>
+              <li><a href="/yes-no-questions.html" class="text-gray-400 hover:text-white">Yes No Questions</a></li>
         </ul>
       </div>
 

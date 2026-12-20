@@ -34,6 +34,11 @@ export default function YesNoButtonPage() {
           <div className="max-w-4xl mx-auto">
             <YesNoButtonTool />
 
+            <p className="text-center text-xs text-gray-500 mt-4 mb-8">
+              Randomly generated, for reflection and entertainment — not
+              professional, medical, legal, or financial advice.
+            </p>
+
             {/* How to Use */}
             <div className="bg-white/5 rounded-lg p-8 shadow-2xl mb-8">
               <h2 className="text-2xl font-cinzel font-semibold mb-6 text-center text-purple-400">
@@ -169,6 +174,79 @@ export default function YesNoButtonPage() {
                     Our Yes No Button is always available, provides instant
                     feedback, and includes fun visual effects. Plus, you can
                     save your questions for reference!
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Everyday situations (appended content section) */}
+            <div className="bg-white/5 rounded-lg p-8 shadow-2xl mb-8">
+              <h2 className="text-2xl font-cinzel font-semibold mb-6 text-center text-purple-400">
+                Everyday Situations the Yes No Button Handles Well
+              </h2>
+              <div className="space-y-6 text-gray-300">
+                <div>
+                  <h3 className="text-lg font-semibold mb-2 text-white">
+                    Breaking a 50/50 stalemate
+                  </h3>
+                  <p>
+                    You have already compared the options, asked friends, and
+                    made a pros and cons list — and you are still split
+                    exactly down the middle. When two choices are truly
+                    evenly matched, more analysis stops helping. Asking for a
+                    yes or no and committing to the answer gets you moving
+                    again, and the result often reveals which option you were
+                    secretly hoping for.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold mb-2 text-white">
+                    Small daily choices with no wrong answer
+                  </h3>
+                  <p>
+                    Should today be a gym day? Try the new lunch spot? Start
+                    with the laundry or the emails? These micro-decisions
+                    carry real decision fatigue precisely because none of
+                    them matters much. Delegating the trivial ones to a
+                    random answer frees your attention for the choices that
+                    genuinely deserve thought.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold mb-2 text-white">
+                    Group decisions that keep going in circles
+                  </h3>
+                  <p>
+                    &quot;Where should we eat?&quot; can survive an entire
+                    evening without an answer. When a group is deadlocked on
+                    a low-stakes question, one press of the button ends the
+                    debate fairly — nobody&apos;s preference won, so nobody
+                    has to lose the argument.
+                  </p>
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold mb-2 text-white">
+                    A first pass before deeper analysis
+                  </h3>
+                  <p>
+                    For bigger questions, the button works best as a
+                    starting point rather than the final word. Ask it once,
+                    notice your gut reaction to the answer, and take that
+                    reaction into a proper analysis — our{" "}
+                    <a
+                      href="/decision-matrix.html"
+                      className="text-purple-400 hover:text-purple-300 transition"
+                    >
+                      Decision Matrix
+                    </a>{" "}
+                    or{" "}
+                    <a
+                      href="/pros-cons-tool.html"
+                      className="text-purple-400 hover:text-purple-300 transition"
+                    >
+                      Pros &amp; Cons
+                    </a>{" "}
+                    tools are built for exactly that next step.
                   </p>
                 </div>
               </div>
