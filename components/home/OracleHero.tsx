@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import TopQuestions from "./TopQuestions";
+import ResultCard from "./ResultCard";
 import "./home.css";
 
 const yesAnswers = [
@@ -89,6 +90,7 @@ export default function OracleHero() {
   );
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [notice, setNotice] = useState("");
+  const [preview, setPreview] = useState(false);
   const [includeQuestion, setIncludeQuestion] = useState(false);
   const revision = useRef(0);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -108,6 +110,7 @@ export default function OracleHero() {
     setResult(null);
     setNotice("");
     setIncludeQuestion(false);
+    setPreview(false);
     if (focus) {
       inputRef.current?.focus({ preventScroll: true });
       inputRef.current?.scrollIntoView({ block: "center" });
@@ -248,6 +251,17 @@ export default function OracleHero() {
     }
   };
 
+  const shareResult = async () => {
+    const current = revision.current;
+    setNotice("");
+    try {
+      await navigator.share({ title: "Yes No Oracle", text, url });
+    } catch (error) {
+      if (current === revision.current && (error as Error).name !== "AbortError")
+        setNotice("Sharing unavailable. Try Copy Result instead.");
+    }
+  };
+
   const clearHistory = () => {
     if (confirm("Are you sure you want to clear your question history?")) {
       try { localStorage.removeItem("oracle_history"); }
@@ -341,7 +355,7 @@ export default function OracleHero() {
                   <input type="checkbox" checked={includeQuestion} onChange={e => {
                     setIncludeQuestion(e.target.checked);
                     setNotice("");
-                  }} /> Include my question in copied results and tweets
+                  }} /> Include my question in results I copy, share or save
                 </label>
                 <p className="text-gray-300 text-sm mb-3">
                   Share your oracle wisdom:
@@ -367,7 +381,14 @@ export default function OracleHero() {
                   </button>
                   <button className="rounded-lg bg-gray-700 px-4 py-2 text-sm" onClick={() => copyToClipboard(true)}>Copy Link</button>
                   <button className="rounded-lg bg-gray-700 px-4 py-2 text-sm" onClick={() => copyToClipboard(false)}>Copy Result</button>
+                  {typeof navigator.share === "function" && (
+                    <button className="rounded-lg bg-purple-700 px-4 py-2 text-sm" onClick={shareResult}>Share Result</button>
+                  )}
+                  <button className="rounded-lg bg-purple-700 px-4 py-2 text-sm" aria-expanded={preview} onClick={() => setPreview(!preview)}>
+                    {preview ? "Hide Preview" : "Create Image"}
+                  </button>
                 </div>
+                {preview && result && <ResultCard answer={result.answer} question={includeQuestion ? result.question : ""} />}
                 <p role="status" className="text-sm text-purple-200 mt-2">{notice}</p>
                 <div className="mt-3 flex justify-center gap-4 text-sm text-purple-300">
                   <a href="/crystal-ball">Crystal Ball</a>
