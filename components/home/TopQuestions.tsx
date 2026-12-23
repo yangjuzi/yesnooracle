@@ -31,9 +31,10 @@ const rows = [
   { items: questions.slice(14, 20), dir: "left" },
 ];
 
-function QuestionPill({ q }: { q: string }) {
+function QuestionPill({ q, duplicate }: { q: string; duplicate?: boolean }) {
   return (
     <button
+      tabIndex={duplicate ? -1 : 0}
       onClick={() =>
         window.dispatchEvent(new CustomEvent("use-question", { detail: q }))
       }
@@ -63,7 +64,7 @@ function MarqueeRow({ items, dir }: { items: string[]; dir: string }) {
         {mounted && (
           <div className="marquee-group" aria-hidden="true">
             {items.map((q) => (
-              <QuestionPill key={`dup-${q}`} q={q} />
+              <QuestionPill duplicate key={`dup-${q}`} q={q} />
             ))}
           </div>
         )}
@@ -115,7 +116,7 @@ export default function TopQuestions() {
         .marquee-track.marquee-reverse {
           animation-direction: reverse;
         }
-        .marquee-track:hover {
+        .marquee-track:hover, .marquee-track:focus-within {
           animation-play-state: paused;
         }
         .marquee-group {
@@ -127,9 +128,11 @@ export default function TopQuestions() {
           from { transform: translateX(0); }
           to { transform: translateX(-50%); }
         }
-        @media (prefers-reduced-motion: reduce) {
+        @media (max-width: 767px), (pointer: coarse), (prefers-reduced-motion: reduce) {
           .marquee-track { animation: none; }
-          .marquee-mask { overflow-x: auto; }
+          .marquee-mask { overflow-x: auto; mask-image: none; scroll-snap-type: x proximity; }
+          .marquee-group[aria-hidden] { display: none; }
+          .marquee-group button { scroll-snap-align: start; min-height: 44px; max-width: 78vw; white-space: normal; }
         }
       `}</style>
     </div>

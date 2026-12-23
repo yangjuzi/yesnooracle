@@ -78,29 +78,51 @@ function hashQuestion(question: string) {
 
 export default function OracleHero() {
   const [question, setQuestion] = useState("");
-  const [answer, setAnswer] = useState<string | null>(null);
+  const [result, setResult] = useState<HistoryItem | null>(null);
+  const answer = result?.answer;
+  const [invalid, setInvalid] = useState(false);
+  const [cached, setCached] = useState(false);
+  const timer = useRef<number | null>(null);
   const [consulting, setConsulting] = useState(false);
   const [dailyQuestion, setDailyQuestion] = useState(
     "Today's recommended question will appear here..."
   );
   const [history, setHistory] = useState<HistoryItem[]>([]);
-  const [copied, setCopied] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [includeQuestion, setIncludeQuestion] = useState(false);
+  const revision = useRef(0);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const ballRef = useRef<HTMLDivElement>(null);
+
+  const cancel = useCallback(() => {
+    revision.current++;
+    if (timer.current !== null) window.clearTimeout(timer.current);
+    timer.current = null;
+  }, []);
+  useEffect(() => cancel, [cancel]);
+
+  const edit = useCallback((value: string, focus = false) => {
+    cancel();
+    setConsulting(false);
+    setQuestion(value);
+    setInvalid(false);
+    setResult(null);
+    setNotice("");
+    setIncludeQuestion(false);
+    if (focus) {
+      inputRef.current?.focus({ preventScroll: true });
+      inputRef.current?.scrollIntoView({ block: "center" });
+    }
+  }, [cancel]);
 
   // Listen for question clicks from the Top Questions section
   useEffect(() => {
     const handler = (e: Event) => {
       const detail = (e as CustomEvent<string>).detail;
-      if (detail) {
-        setQuestion(detail);
-        inputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-        inputRef.current?.focus();
-      }
+      if (detail) edit(detail, true);
     };
     window.addEventListener("use-question", handler);
     return () => window.removeEventListener("use-question", handler);
-  }, []);
+  }, [edit]);
 
   // Auto-grow textarea: 2 rows idle, up to ~6 rows, then internal scroll
   useEffect(() => {
@@ -115,47 +137,37 @@ export default function OracleHero() {
   // Load daily question + history on mount
   useEffect(() => {
     const today = new Date().toDateString();
-    const savedDate = localStorage.getItem("daily_question_date");
-    const savedQuestion = localStorage.getItem("daily_question");
-    if (savedDate === today && savedQuestion) {
-      setDailyQuestion(savedQuestion);
-    } else {
-      const q =
-        dailyQuestions[Math.floor(Math.random() * dailyQuestions.length)];
-      localStorage.setItem("daily_question", q);
-      localStorage.setItem("daily_question_date", today);
-      setDailyQuestion(q);
+    const daily = dailyQuestions[Math.floor(Math.random() * dailyQuestions.length)];
+    try {
+      const saved = localStorage.getItem("daily_question");
+      if (saved && localStorage.getItem("daily_question_date") === today) {
+        setDailyQuestion(saved);
+      } else {
+        setDailyQuestion(daily);
+        localStorage.setItem("daily_question", daily);
+        localStorage.setItem("daily_question_date", today);
+      }
+    } catch {
+      setDailyQuestion(daily);
     }
     try {
-      setHistory(JSON.parse(localStorage.getItem("oracle_history") || "[]"));
-    } catch {
-      setHistory([]);
-    }
+      const items = JSON.parse(localStorage.getItem("oracle_history") || "[]");
+      if (Array.isArray(items)) setHistory(items.filter(item =>
+        typeof item?.question === "string" && typeof item.answer === "string" &&
+        typeof item.timestamp === "string"
+      ).slice(0, 10));
+    } catch { /* Keep session history in memory. */ }
   }, []);
 
-  const saveHistory = useCallback((q: string, a: string) => {
-    let h: HistoryItem[] = [];
-    try {
-      h = JSON.parse(localStorage.getItem("oracle_history") || "[]");
-    } catch {
-      h = [];
-    }
-    h.unshift({
-      question: q,
-      answer: a,
-      timestamp: new Date().toLocaleString(),
-    });
-    if (h.length > 10) h = h.slice(0, 10);
-    localStorage.setItem("oracle_history", JSON.stringify(h));
-    setHistory(h);
-  }, []);
-
-  const askOracle = useCallback(async () => {
+  const askOracle = () => {
+    if (timer.current !== null) return;
     const q = question.trim();
     if (!q) {
-      alert("Please enter a question first.");
+      setInvalid(true);
+      inputRef.current?.focus();
       return;
     }
+    edit(question);
 
     // Cached answer (1 hour) keeps the original behavior: same question
     // always returns the same answer within the expiry window.
@@ -165,7 +177,7 @@ export default function OracleHero() {
       const cached = localStorage.getItem(cacheKey);
       if (cached) {
         const data = JSON.parse(cached);
-        if (Date.now() - data.timestamp < 60 * 60 * 1000) {
+        if (typeof data.answer === "string" && Date.now() - data.timestamp < 60 * 60 * 1000) {
           finalAnswer = data.answer;
         } else {
           localStorage.removeItem(cacheKey);
@@ -175,40 +187,46 @@ export default function OracleHero() {
       /* ignore */
     }
 
+    const fromCache = Boolean(finalAnswer);
+    setCached(fromCache);
     if (!finalAnswer) {
-      const isYes = Math.random() > 0.5;
-      const answers = isYes ? yesAnswers : noAnswers;
+      const answers = Math.random() > 0.5 ? yesAnswers : noAnswers;
       finalAnswer = answers[Math.floor(Math.random() * answers.length)];
-      localStorage.setItem(
-        cacheKey,
-        JSON.stringify({ answer: finalAnswer, timestamp: Date.now() })
-      );
     }
-
+    const response = finalAnswer;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const current = revision.current;
     setConsulting(true);
-    setAnswer(null);
-
-    setTimeout(async () => {
-      const isYes = finalAnswer!.startsWith("Yes");
-      setAnswer(finalAnswer);
+    timer.current = window.setTimeout(async () => {
+      timer.current = null;
+      const item = { question: q, answer: response, timestamp: new Date().toLocaleString() };
+      const next = [item, ...history].slice(0, 10);
+      setResult(item);
       setConsulting(false);
-      saveHistory(q, finalAnswer!);
+      setHistory(next);
+      try {
+        if (!fromCache) localStorage.setItem(cacheKey,
+          JSON.stringify({ answer: response, timestamp: Date.now() }));
+        localStorage.setItem("oracle_history", JSON.stringify(next));
+      } catch { /* Storage is optional. */ }
 
-      if (isYes) {
-        const confetti = (await import("canvas-confetti")).default;
-        confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 } });
+      if (!reduce && response.startsWith("Yes")) {
+        const confetti = await import("canvas-confetti").catch(() => null);
+        if (current === revision.current) confetti?.default({
+          particleCount: 50, spread: 60, origin: { y: 0.8 }
+        });
       }
-    }, 2000);
-  }, [question, saveHistory]);
+    }, reduce ? 0 : 1500);
+  };
 
+  const url = "https://yesnooracle.dev/";
+  const text = includeQuestion && result
+    ? `I asked the Oracle: "${result.question}" and got "${answer}".`
+    : `My Oracle answer: ${answer}`;
   const shareToTwitter = () => {
-    const text = question.trim()
-      ? `I asked the Oracle: "${question.trim()}" and got "${answer}". What would you ask? Try it yourself!`
-      : "I just discovered this amazing Yes/No Oracle! Get instant guidance for your decisions.";
-    const url = "https://yesnooracle.dev/";
     window.open(
       `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`,
-      "_blank"
+      "_blank", "noopener,noreferrer"
     );
   };
 
@@ -220,30 +238,20 @@ export default function OracleHero() {
     );
   };
 
-  const copyToClipboard = async () => {
-    const text = question.trim()
-      ? `I asked the Oracle: "${question.trim()}" and got "${answer}". Check out this amazing Yes/No Oracle: https://yesnooracle.dev/`
-      : "Check out this amazing Yes/No Oracle for instant decision guidance: https://yesnooracle.dev/";
+  const copyToClipboard = async (linkOnly: boolean) => {
+    const current = revision.current;
     try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      await navigator.clipboard.writeText(linkOnly ? url : text + " " + url);
+      if (current === revision.current) setNotice(linkOnly ? "Link copied!" : "Result copied!");
     } catch {
-      /* clipboard unavailable */
-    }
-  };
-
-  const useDailyQuestion = () => {
-    if (dailyQuestion) {
-      setQuestion(dailyQuestion);
-      inputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-      inputRef.current?.focus();
+      if (current === revision.current) setNotice("Copy failed. Please select and copy manually.");
     }
   };
 
   const clearHistory = () => {
     if (confirm("Are you sure you want to clear your question history?")) {
-      localStorage.removeItem("oracle_history");
+      try { localStorage.removeItem("oracle_history"); }
+      catch { alert("History could only be cleared for this session."); }
       setHistory([]);
     }
   };
@@ -253,7 +261,7 @@ export default function OracleHero() {
       className="min-h-screen flex items-center justify-center bg-gradient-to-b from-black via-purple-900/20 to-black"
       style={{ paddingTop: 60 }}
     >
-      <div className="container mx-auto px-6 py-2 text-center">
+      <div className="container mx-auto px-4 sm:px-6 py-2 text-center">
         <h1 className="text-4xl md:text-5xl font-cinzel mb-2 bg-gradient-to-r from-purple-400 via-pink-300 to-purple-400 text-transparent bg-clip-text">
           Oracle Guide You: Yes or No?
         </h1>
@@ -269,7 +277,7 @@ export default function OracleHero() {
               while the gentle float-soft bob plays */}
           <div className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-[61%] z-20 pointer-events-none">
             <div
-              ref={ballRef}
+              aria-hidden="true"
               className={`crystal-ball crystal-ball--overlap${
                 consulting ? " consulting" : ""
               }`}
@@ -289,23 +297,26 @@ export default function OracleHero() {
           <textarea
             ref={inputRef}
             value={question}
-            onChange={(e) => setQuestion(e.target.value)}
+            onChange={(e) => edit(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && e.keyCode !== 229) {
                 e.preventDefault();
                 askOracle();
               }
             }}
             className="w-full bg-black/50 border border-purple-500/30 rounded-lg p-3 mb-3 focus:outline-none focus:border-purple-400 focus:shadow-[0_0_20px_rgba(168,85,247,0.3)] transition resize-none overflow-y-auto"
+            aria-invalid={invalid}
+            aria-describedby={invalid ? "question-error" : undefined}
             rows={2}
             placeholder="Ask your yes or no question here..."
             aria-label="Enter your question"
           />
+          {invalid && <p id="question-error" role="alert" className="mb-3 text-pink-300">Please enter a question first.</p>}
           <button
             onClick={askOracle}
             disabled={consulting}
             className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white px-8 py-3 rounded-lg text-lg hover:from-purple-700 hover:to-pink-700 transition shadow-lg hover:shadow-purple-500/20 disabled:opacity-60"
-            aria-label="Get Oracle Answer"
+            aria-live="polite"
           >
             {consulting ? "Consulting the Oracle..." : "Get Oracle Answer"}
           </button>
@@ -322,6 +333,16 @@ export default function OracleHero() {
           {answer && (
             <div className="mt-6">
               <div className="text-center mb-4">
+                {cached && <p className="text-sm text-purple-200 mb-2">Same question, same answer for one hour.</p>}
+                <button className="rounded-lg bg-purple-700 hover:bg-purple-600 px-5 py-3 mb-3" onClick={() => edit("", true)}>
+                  Ask Another Question
+                </button>
+                <label className="block text-sm text-gray-300 mb-3">
+                  <input type="checkbox" checked={includeQuestion} onChange={e => {
+                    setIncludeQuestion(e.target.checked);
+                    setNotice("");
+                  }} /> Include my question in copied results and tweets
+                </label>
                 <p className="text-gray-300 text-sm mb-3">
                   Share your oracle wisdom:
                 </p>
@@ -344,26 +365,13 @@ export default function OracleHero() {
                     </svg>
                     Facebook
                   </button>
-                  <button
-                    onClick={copyToClipboard}
-                    className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg text-sm transition flex items-center gap-2"
-                  >
-                    {copied ? (
-                      <>
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-                        </svg>
-                        Copied!
-                      </>
-                    ) : (
-                      <>
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                        </svg>
-                        Copy Link
-                      </>
-                    )}
-                  </button>
+                  <button className="rounded-lg bg-gray-700 px-4 py-2 text-sm" onClick={() => copyToClipboard(true)}>Copy Link</button>
+                  <button className="rounded-lg bg-gray-700 px-4 py-2 text-sm" onClick={() => copyToClipboard(false)}>Copy Result</button>
+                </div>
+                <p role="status" className="text-sm text-purple-200 mt-2">{notice}</p>
+                <div className="mt-3 flex justify-center gap-4 text-sm text-purple-300">
+                  <a href="/crystal-ball">Crystal Ball</a>
+                  <a href="/pendulum">Pendulum</a>
                 </div>
               </div>
             </div>
@@ -387,7 +395,7 @@ export default function OracleHero() {
           <div className="text-center">
             <p className="text-gray-300 mb-4">{dailyQuestion}</p>
             <button
-              onClick={useDailyQuestion}
+              onClick={() => edit(dailyQuestion, true)}
               className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-2 rounded-lg text-sm hover:from-purple-600 hover:to-pink-600 transition"
             >
               Use This Question
@@ -417,8 +425,7 @@ export default function OracleHero() {
                 <button
                   key={i}
                   onClick={() => {
-                    setQuestion(item.question);
-                    inputRef.current?.focus();
+                    edit(item.question, true);
                   }}
                   className="w-full text-left bg-white/5 rounded-lg p-3 cursor-pointer hover:bg-white/10 transition"
                 >
