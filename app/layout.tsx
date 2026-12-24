@@ -38,6 +38,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        <script defer src="https://www.pvuv.ai/f.js" data-site="JhDpJXdJ" data-api="https://in.pvuv.ai"></script>
         {/* Google AdSense — standard verification/ad code, kept as a static
             tag so it is visible in the HTML source for crawlers and review. */}
         <script
