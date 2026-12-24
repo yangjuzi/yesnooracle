@@ -46,7 +46,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
     <link rel="stylesheet" href="/tw.css">
     <style>
       .font-cinzel { font-family: 'Cinzel', serif; }
@@ -56,6 +55,9 @@
       .selected { background: linear-gradient(135deg, #8b5cf6, #ec4899) !important; }
       .spinning { animation: spin 0.5s ease-in-out; }
       @keyframes spin { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+          #selected-challenge {font:600 clamp(1.2rem,4vw,1.9rem)/1.45 Inter,sans-serif;color:#f3e8ff;overflow-wrap:anywhere}
+      #result-container {scroll-margin-top:5rem}
+      @media(max-width:480px){#result-container{padding:1rem} #truth-btn,#dare-btn{padding:12px 18px}}
     </style>
   </head>
   <body class="bg-black text-white">
@@ -104,10 +106,10 @@
             <div id="result-container" class="bg-white/5 backdrop-blur-lg rounded-lg p-8 shadow-2xl hidden">
               <h3 class="text-2xl font-cinzel mb-6 text-center">Your Challenge</h3>
               <div id="result-display" class="text-center">
-                <div id="selected-challenge" class="text-4xl font-cinzel mb-4 bg-gradient-to-r from-purple-400 to-pink-400 text-transparent bg-clip-text"></div>
-                <p class="text-gray-300 mb-6">This is your randomly selected challenge!</p>
+                <div id="selected-challenge" role="status" class="text-4xl font-cinzel mb-4 bg-gradient-to-r from-purple-400 to-pink-400 text-transparent bg-clip-text"></div>
+                <p class="text-gray-300 mb-6">You can skip any challenge.</p>
                 <button id="select-again-btn" class="bg-gradient-to-r from-green-600 to-blue-600 px-8 py-3 rounded-lg hover:from-green-700 hover:to-blue-700 transition">
-                  Select Again
+                  Next Challenge
                 </button>
               </div>
             </div>
@@ -533,31 +535,24 @@
 
         truthBtn.addEventListener('click', () => selectChallenge('truth'));
         dareBtn.addEventListener('click', () => selectChallenge('dare'));
-        selectAgainBtn.addEventListener('click', () => {
-          document.getElementById('result-container').classList.add('hidden');
-        });
+        selectAgainBtn.addEventListener('click', () => selectChallenge(currentType));
       });
 
+      let currentType;
+      const decks = { truth: [], dare: [] };
       function selectChallenge(type) {
-        const resultContainer = document.getElementById('result-container');
-        const selectedChallenge = document.getElementById('selected-challenge');
-        
-        let challenge = '';
-        if (type === 'truth') {
-          challenge = truths[Math.floor(Math.random() * truths.length)];
-        } else if (type === 'dare') {
-          challenge = dares[Math.floor(Math.random() * dares.length)];
-        }
-
-        selectedChallenge.textContent = challenge;
-        resultContainer.classList.remove('hidden');
-
-        // Trigger confetti
-        confetti({
-          particleCount: 100,
-          spread: 70,
-          origin: { y: 0.6 }
-        });
+        currentType = type;
+        const result = document.getElementById('result-container');
+        const challenge = document.getElementById('selected-challenge');
+        const deck = decks[type];
+        if (!deck.length) deck.push(...new Set(type === 'truth' ? truths : dares));
+        let index = Math.floor(Math.random() * deck.length);
+        if (deck[index] === challenge.textContent) index = (index + 1) % deck.length;
+        challenge.textContent = deck.splice(index, 1)[0];
+        result.querySelector('h3').textContent = type === 'truth' ? 'Truth' : 'Dare';
+        document.getElementById('select-again-btn').textContent = type === 'truth' ? 'Next Truth' : 'Next Dare';
+        result.classList.remove('hidden');
+        result.scrollIntoView({block:'nearest'});
       }
     </script>
     <!-- AdSense自动广告配置 -->

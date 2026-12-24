@@ -75,7 +75,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/tw.css">
-    <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
     <style>
       .font-cinzel { font-family: 'Cinzel', serif; }
       body { font-family: 'Inter', sans-serif; }
@@ -190,6 +189,9 @@
         overflow-wrap: break-word;
       }
       .coin:hover { filter: drop-shadow(0 10px 20px rgba(212,175,55,.3)); }
+          #result {overflow-wrap:anywhere;color:#e9d5ff}
+      .coin-label {overflow-wrap:anywhere;max-height:3em;overflow:hidden}
+      #heads-input:read-only,#tails-input:read-only {opacity:.7}
     </style>
 </head>
 <body class="bg-black text-white">
@@ -262,7 +264,7 @@
                 <button id="flip-btn" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-8 rounded-lg transition text-lg">
                   Flip Coin
                 </button>
-                <div id="result" class="mt-6 text-2xl font-bold min-h-[64px] flex items-center justify-center text-center">
+                <div id="result" role="status" class="mt-6 text-2xl font-bold min-h-[64px] flex items-center justify-center text-center">
                   &nbsp;
                 </div>
             </div>
@@ -473,7 +475,13 @@
         }
       })();
 
+      let flips = 0;
+      let heads = 0;
+      const tally = document.createElement('p');
+      resultDiv.after(tally);
       function updateFaces() {
+        resultDiv.textContent = tally.textContent = '';
+        heads = flips = 0;
         headsLabel.textContent = headsInput.value.trim() || 'HEADS';
         tailsLabel.textContent = tailsInput.value.trim() || 'TAILS';
       }
@@ -485,6 +493,7 @@
         if (isFlipping) return;
 
         isFlipping = true;
+        headsInput.readOnly = tailsInput.readOnly = true;
         resultDiv.innerHTML = '&nbsp;';
         flipBtn.textContent = 'Flipping...';
         flipBtn.disabled = true;
@@ -497,7 +506,8 @@
         const delta = (target - currentMod + 360) % 360 + (9 + Math.floor(Math.random() * 3)) * 360;
         currentY += delta;
 
-        const duration = 2000 + Math.random() * 300;
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const duration = reduced ? 0 : 1300;
         container.style.setProperty('--toss', duration + 'ms');
 
         coin.style.transition = 'transform ' + duration + 'ms cubic-bezier(.16,.68,.22,1)';
@@ -508,8 +518,8 @@
         stage.classList.remove('tossing');
         shadow.classList.remove('tossing');
         void stage.offsetWidth;
-        stage.classList.add('tossing');
-        shadow.classList.add('tossing');
+        if (!reduced) stage.classList.add('tossing');
+        if (!reduced) shadow.classList.add('tossing');
 
         setTimeout(() => {
           isFlipping = false;
@@ -519,18 +529,21 @@
           shadow.classList.remove('tossing');
 
           const winnerText = isHeads ? (headsInput.value.trim() || 'HEADS') : (tailsInput.value.trim() || 'TAILS');
-          resultDiv.innerHTML = `<span class="block">The result is:</span><strong class="text-purple-400">${winnerText}</strong>`;
-
-          if (window.confetti) {
-            confetti({
-              particleCount: 100,
-              spread: 70,
-              origin: { y: 0.6 }
-            });
-          }
-        }, duration + 150);
+          headsInput.readOnly = tailsInput.readOnly = false;
+          flips++;
+          if (isHeads) heads++;
+          const custom = isHeads ? headsInput.value.trim() : tailsInput.value.trim();
+          resultDiv.textContent = custom ? (isHeads ? 'Heads · ' : 'Tails · ') + winnerText : winnerText;
+          tally.textContent = 'Heads ' + heads + ' · Tails ' + (flips - heads) + ' · Total ' + flips;
+        }, duration + 50);
       });
 
+      for (const input of [headsInput, tailsInput]) {
+        input.maxLength = 80;
+        input.addEventListener('keydown', e => {
+          if (e.key === 'Enter' && !e.repeat && !e.isComposing) flipBtn.click();
+        });
+      }
       updateFaces();
     </script>
     <!-- AdSense自动广告配置 -->

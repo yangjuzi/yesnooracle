@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import "./crystal-ball.css";
 
 const visions = [
@@ -44,110 +44,106 @@ export default function CrystalBallTool() {
     text: string;
   } | null>(null);
 
-  const revealVision = () => {
+  const input = useRef<HTMLInputElement>(null);
+  const output = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (vision) output.current?.scrollIntoView({ block: "nearest" });
+  }, [vision]);
+
+  const timer = useRef<number | null>(null);
+  const [invalid, setInvalid] = useState(false);
+
+  useEffect(() => () => {
+    if (timer.current !== null) window.clearTimeout(timer.current);
+  }, []);
+
+  function edit(value: string) {
+    if (timer.current !== null) window.clearTimeout(timer.current);
+    timer.current = null;
+    setConsulting(false);
+    setInvalid(false);
+    setVision(null);
+    setQuestion(value.slice(0, 240).replace(/[\uD800-\uDBFF]$/, ""));
+  }
+
+  function revealVision() {
+    if (timer.current !== null) return;
     const q = question.trim();
     if (!q) {
-      alert("🔮 Please ask the crystal ball a question first! 🔮");
+      setInvalid(true);
+      input.current?.focus();
       return;
     }
-
-    setConsulting(true);
-
-    setTimeout(async () => {
-      const randomVision = visions[Math.floor(Math.random() * visions.length)];
-      setVision({ question: q, text: randomVision });
-      setConsulting(false);
-
-      const confetti = (await import("canvas-confetti")).default;
-      confetti({
-        particleCount: 150,
-        spread: 90,
-        origin: { y: 0.6 },
-        colors: ["#6366f1", "#8b5cf6", "#3b82f6", "#06b6d4", "#8b5cf6"],
-      });
-    }, 1500);
-  };
-
-  const resetCrystalBall = () => {
     setVision(null);
-    setQuestion("");
-  };
+    if (window.matchMedia("(max-width: 640px)").matches) input.current?.blur();
+    setConsulting(true);
+    timer.current = window.setTimeout(() => {
+      timer.current = null;
+      setVision({ question: q, text: visions[Math.floor(Math.random() * visions.length)] });
+      setConsulting(false);
+    }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1200);
+  }
+
+  function resetCrystalBall() {
+    edit(consulting ? question : "");
+    input.current?.focus();
+  }
 
   return (
-    <div className="bg-white/5 rounded-lg p-8 shadow-2xl mb-8">
-      <div className="text-center mb-8">
-        <div className="relative inline-block">
+    <div className="crystal-tool bg-white/5 rounded-xl p-4 sm:p-8 shadow-2xl mb-8">
+      <form className="text-center" onSubmit={e => { e.preventDefault(); revealVision(); }}>
+        <label htmlFor="crystal-question" className="block text-lg font-semibold mb-3 text-indigo-300">
+          Ask the Crystal Ball
+        </label>
+        <input ref={input} id="crystal-question" value={question} maxLength={240}
+          aria-invalid={invalid} aria-describedby={invalid ? "crystal-error" : undefined}
+          onChange={e => edit(e.target.value)} enterKeyHint="go"
+          placeholder="What do you seek to know?"
+          className="block w-full max-w-md mx-auto px-4 py-3 rounded-xl bg-black/40 border border-indigo-400" />
+        {invalid && <p role="alert" id="crystal-error" className="text-rose-300 mt-2">Please enter a question first.</p>}
+        <div className="relative mx-auto mt-6 w-fit">
           <div
             className={`mystical-smoke${consulting ? " active" : ""}`}
             aria-hidden="true"
           />
-          <div
+          <button type="submit" disabled={consulting}
             className="crystal-ball mx-auto glow"
-            role="button"
-            tabIndex={0}
-            aria-label="Click the crystal ball to receive your vision"
-            onClick={revealVision}
-            onKeyDown={(e) => e.key === "Enter" && revealVision()}
-            style={
-              consulting
-                ? { boxShadow: "0 0 100px rgba(150,150,255,0.9)" }
-                : undefined
-            }
-          />
+            aria-label="Click the crystal ball to receive your vision" />
           <div className="crystal-base" />
         </div>
-        {!vision && (
-          <p className="text-lg text-gray-300 mt-6">
-            {consulting
-              ? "The mists are gathering... your vision is forming..."
-              : "Focus your mind and click the crystal ball to receive your vision..."}
-          </p>
-        )}
-      </div>
-
-      {/* Question Input */}
-      <div className="mb-8">
-        <div className="text-center mb-4">
-          <label className="block text-lg font-semibold mb-3 text-indigo-300">
-            🌟 Ask the Crystal Ball 🌟
-          </label>
-          <input
-            type="text"
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-            placeholder="What do you seek to know?"
-            className="w-full max-w-md px-4 py-3 rounded-lg text-black border-2 border-indigo-400 mx-auto block"
-          />
-        </div>
-      </div>
-
-      {/* Vision Display */}
-      {vision && (
-        <div className="fade-in">
-          <div className="vision-text">
-            <div className="text-center">
-              <div className="text-lg font-semibold mb-4 text-indigo-300">
-                The Crystal Ball Reveals...
-              </div>
-              <div className="text-base mb-4 text-gray-300">
-                &quot;{vision.question}&quot;
-              </div>
-              <div className="text-lg leading-relaxed font-medium">
-                {vision.text}
-              </div>
-              <div className="text-sm text-gray-400 mt-6">
-                ✨ The visions are ever-changing ✨
+        <button type="submit" disabled={consulting}
+          className="mt-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-5 py-3 font-semibold disabled:opacity-60">
+          {consulting ? "Consulting..." : "Reveal My Vision"}
+        </button>
+      </form>
+      <div ref={output} role="status" aria-atomic="true">
+        {consulting && <p className="text-center mt-4">The mists are gathering... your vision is forming...</p>}
+        {vision && (
+          <div className="fade-in">
+            <div className="vision-text">
+              <div className="text-center">
+                <div className="text-lg font-semibold mb-4 text-indigo-300">
+                  The Crystal Ball Reveals...
+                </div>
+                <div className="text-base mb-4 text-gray-300">
+                  &quot;{vision.question}&quot;
+                </div>
+                <div className="text-lg leading-relaxed font-medium">
+                  {vision.text}
+                </div>
+                <div className="text-sm text-gray-400 mt-6">
+                  ✨ The visions are ever-changing ✨
+                </div>
               </div>
             </div>
           </div>
-          <div className="text-center">
-            <button
-              onClick={resetCrystalBall}
-              className="bg-gradient-to-r from-indigo-600 to-purple-600 px-8 py-3 rounded-lg hover:from-indigo-700 hover:to-purple-700 transition text-white font-semibold"
-            >
-              Seek Another Vision
-            </button>
-          </div>
+        )}
+      </div>
+      {(consulting || vision) && (
+        <div className="text-center mt-3">
+          <button onClick={resetCrystalBall} className="px-5 py-3 rounded-xl border border-indigo-400">
+            {consulting ? "Cancel" : "Seek Another Vision"}
+          </button>
         </div>
       )}
 

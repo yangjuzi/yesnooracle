@@ -27,7 +27,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
     <link rel="stylesheet" href="/tw.css">
     <style>
       .font-cinzel { font-family: 'Cinzel', serif; }
@@ -180,6 +179,11 @@
         40% { transform: translateY(-10px); }
         60% { transform: translateY(-5px); }
       }
+          #number-note { color:#ffdc92; margin-top:10px; overflow-wrap:anywhere }
+      .number-type:focus-visible { outline:3px solid white }
+      .number-display { font-size:20px; line-height:54px; animation-iteration-count:1 }
+      @media(max-width:540px){ .number-type-selector {grid-template-columns:1fr 1fr;gap:8px} .number-type {min-width:0;padding:10px;overflow-wrap:anywhere} }
+      @media(prefers-reduced-motion:reduce){.number-display,.number-type-icon{animation:none!important}}
     </style>
   </head>
   <body class="bg-black text-white">
@@ -243,7 +247,7 @@
             <div id="custom-options" class="hidden mb-8">
               <div class="grid md:grid-cols-3 gap-4">
                 <div>
-                  <label class="block text-sm font-medium mb-2 text-yellow-300">Number of Numbers</label>
+                  <label for="number-count" class="block text-sm font-medium mb-2 text-yellow-300">Number of Numbers</label>
                   <select id="number-count" class="w-full px-3 py-2 rounded-lg text-black">
                     <option value="1">1 Number</option>
                     <option value="3">3 Numbers</option>
@@ -253,11 +257,11 @@
                   </select>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium mb-2 text-yellow-300">Minimum Number</label>
+                  <label for="min-number" class="block text-sm font-medium mb-2 text-yellow-300">Minimum Number</label>
                   <input type="number" id="min-number" value="1" min="1" max="100" class="w-full px-3 py-2 rounded-lg text-black">
                 </div>
                 <div>
-                  <label class="block text-sm font-medium mb-2 text-yellow-300">Maximum Number</label>
+                  <label for="max-number" class="block text-sm font-medium mb-2 text-yellow-300">Maximum Number</label>
                   <input type="number" id="max-number" value="49" min="2" max="1000" class="w-full px-3 py-2 rounded-lg text-black">
                 </div>
               </div>
@@ -265,7 +269,7 @@
 
             <!-- Generate Button -->
             <div class="text-center mb-8">
-              <button id="generate-numbers" class="bg-gradient-to-r from-yellow-600 to-orange-600 px-8 py-3 rounded-lg hover:from-yellow-700 hover:to-orange-700 transition text-white font-semibold text-lg">
+              <button id="generate-numbers" aria-describedby="number-note" class="bg-gradient-to-r from-yellow-600 to-orange-600 px-8 py-3 rounded-lg hover:from-yellow-700 hover:to-orange-700 transition text-white font-semibold text-lg">
                 🎲 Generate My Lucky Numbers 🎲
               </button>
             </div>
@@ -274,7 +278,7 @@
             <div id="numbers-display" class="hidden">
               <div class="lucky-category">
                 <h3 id="category-title" class="text-xl font-semibold mb-4 text-center text-yellow-400"></h3>
-                <div id="numbers-container" class="text-center mb-4"></div>
+                <div id="numbers-container" role="status" class="text-center mb-4"></div>
                 <div id="numbers-meaning" class="text-center text-gray-300"></div>
                 <p class="text-xs text-gray-500 mt-4 text-center">For reflection and entertainment only. Results are randomly generated in your browser — not a prediction or professional advice.</p>
               </div>
@@ -768,37 +772,49 @@
         const generateAgainBtn = document.getElementById('generate-again');
         const saveNumbersBtn = document.getElementById('save-numbers');
 
-        let selectedType = null;
-
-        // Number type selection
+        const note = document.createElement('p');
+        note.id = 'number-note';
+        note.setAttribute('role', 'status');
+        generateBtn.after(note);
+        let selectedType;
+        let revision = 0;
+        function invalidate() {
+          revision++;
+          note.textContent = '';
+          [numbersDisplay, additionalInfo, actionButtons].forEach(el => el.classList.add('hidden'));
+        }
         numberTypes.forEach(type => {
-          type.addEventListener('click', function() {
-            numberTypes.forEach(t => t.classList.remove('selected'));
-            this.classList.add('selected');
-            selectedType = this.dataset.type;
-            
-            if (selectedType === 'custom') {
-              customOptions.classList.remove('hidden');
-            } else {
-              customOptions.classList.add('hidden');
+          type.tabIndex = 0;
+          type.setAttribute('role', 'button');
+          type.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              if (!e.repeat) type.click();
             }
           });
+          type.addEventListener('click', () => {
+            invalidate();
+            selectedType = type.dataset.type;
+            numberTypes.forEach(item => {
+              item.classList.toggle('selected', item === type);
+              item.setAttribute('aria-pressed', String(item === type));
+            });
+            customOptions.classList.toggle('hidden', selectedType !== 'custom');
+          });
         });
-
+        numberTypes[0].click();
+        saveNumbersBtn.textContent = 'Copy Numbers';
+        customOptions.addEventListener('input', invalidate);
+        customOptions.addEventListener('keydown', e => {
+          if (e.key === 'Enter' && !e.isComposing && !e.repeat) generateLuckyNumbers();
+        });
         generateBtn.addEventListener('click', generateLuckyNumbers);
         generateAgainBtn.addEventListener('click', generateLuckyNumbers);
         saveNumbersBtn.addEventListener('click', saveNumbers);
 
         function generateLuckyNumbers() {
-          if (!selectedType) {
-            alert('🎰 Please select a number type first! 🎰');
-            return;
-          }
-
-          // Show loading animation
-          generateBtn.disabled = true;
-          generateBtn.textContent = '🎲 Generating... 🎲';
-
+          note.textContent = '';
+          revision++;
           let numbers = [];
           let title = '';
           let meaning = '';
@@ -820,17 +836,18 @@
               meaning = 'This number holds special significance for today\'s opportunities';
               break;
             case 'custom':
-              const count = parseInt(document.getElementById('number-count').value);
-              const min = parseInt(document.getElementById('min-number').value);
-              const max = parseInt(document.getElementById('max-number').value);
-              
-              if (min >= max) {
-                alert('Maximum number must be greater than minimum number!');
-                generateBtn.disabled = false;
-                generateBtn.textContent = '🎲 Generate My Lucky Numbers 🎲';
+              const count = Number(document.getElementById('number-count').value);
+              const low = document.getElementById('min-number');
+              const high = document.getElementById('max-number');
+              const min = low.valueAsNumber;
+              const max = high.valueAsNumber;
+              if (!Number.isInteger(min) || !Number.isInteger(max) || !low.validity.valid ||
+                  !high.validity.valid || min >= max || max - min + 1 < count) {
+                invalidate();
+                note.textContent = 'Use whole numbers (min 1–100, max 2–1000). The range must include at least ' + count + ' distinct numbers, with max above min.';
+                (low.validity.valid && Number.isInteger(min) ? high : low).focus();
                 return;
               }
-              
               numbers = generateUniqueNumbers(count, min, max);
               title = '🎯 Your Custom Lucky Numbers 🎯';
               meaning = `These ${count} numbers are specially chosen for your unique range`;
@@ -838,28 +855,16 @@
           }
 
           // Animate number generation
-          setTimeout(() => {
-            showNumbers(numbers, title, meaning);
-            
-            // Trigger confetti
-            confetti({
-              particleCount: 100,
-              spread: 70,
-              origin: { y: 0.6 },
-              colors: ['#ffd700', '#ffb347', '#ff8c00']
-            });
-          }, 1000);
+          showNumbers(numbers, title, meaning);
         }
 
         function generateUniqueNumbers(count, min, max) {
-          const numbers = [];
-          while (numbers.length < count) {
-            const num = Math.floor(Math.random() * (max - min + 1)) + min;
-            if (!numbers.includes(num)) {
-              numbers.push(num);
-            }
+          const pool = Array.from({ length: max - min + 1 }, (_, i) => min + i);
+          const picks = [];
+          for (let i = 0; i < count; i++) {
+            picks.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
           }
-          return numbers.sort((a, b) => a - b);
+          return picks.sort((a, b) => a - b);
         }
 
         function showNumbers(numbers, title, meaning) {
@@ -870,56 +875,30 @@
           numbersContainer.innerHTML = '';
           
           // Show slot machine effect first
-          numbers.forEach((num, index) => {
-            setTimeout(() => {
-              const slotElement = document.createElement('div');
-              slotElement.className = 'slot-machine';
-              slotElement.textContent = '?';
-              numbersContainer.appendChild(slotElement);
-              
-              // After slot animation, show actual number
-              setTimeout(() => {
-                slotElement.className = 'number-display';
-                slotElement.textContent = num;
-              }, 2000);
-            }, index * 200);
+          numbers.forEach(num => {
+            const ball = document.createElement('span');
+            ball.className = 'number-display';
+            ball.textContent = num;
+            if (numbersContainer.childElementCount) numbersContainer.append(' ');
+            numbersContainer.appendChild(ball);
           });
-
-          // Show additional info
-          setTimeout(() => {
-            const sum = numbers.reduce((a, b) => a + b, 0);
-            const rootNumber = sum % 9 || 9;
-            
-            numerologyInsight.textContent = numerologyInsights[rootNumber];
-            timingAdviceElement.textContent = timingAdvice[Math.floor(Math.random() * timingAdvice.length)];
-            
-            numbersDisplay.classList.remove('hidden');
-            additionalInfo.classList.remove('hidden');
-            actionButtons.classList.remove('hidden');
-            
-            generateBtn.disabled = false;
-            generateBtn.textContent = '🎲 Generate My Lucky Numbers 🎲';
-          }, 3000);
+          const sum = numbers.reduce((a, b) => a + b, 0);
+          numerologyInsight.textContent = numerologyInsights[sum % 9 || 9];
+          timingAdviceElement.textContent = timingAdvice[Math.floor(Math.random() * timingAdvice.length)];
+          [numbersDisplay, additionalInfo, actionButtons].forEach(el => el.classList.remove('hidden'));
+          numbersDisplay.scrollIntoView({block: 'nearest'});
         }
 
-        function saveNumbers() {
-          const numbers = Array.from(document.querySelectorAll('.number-display')).map(el => el.textContent);
-          const text = `My Lucky Numbers: ${numbers.join(', ')} - Generated on ${new Date().toLocaleDateString()}`;
-          
-          if (navigator.clipboard) {
-            navigator.clipboard.writeText(text).then(() => {
-              alert('🎉 Lucky numbers saved to clipboard! 🎉');
-            });
-          } else {
-            // Fallback for older browsers
-            const textArea = document.createElement('textarea');
-            textArea.value = text;
-            document.body.appendChild(textArea);
-            textArea.select();
-            document.execCommand('copy');
-            document.body.removeChild(textArea);
-            alert('🎉 Lucky numbers copied! 🎉');
+        async function saveNumbers() {
+          const id = revision;
+          const text = Array.from(numbersContainer.children, el => el.textContent).join(', ');
+          try {
+            await navigator.clipboard.writeText(text);
+            if (id === revision) note.textContent = 'Numbers copied!';
+          } catch {
+            if (id === revision) note.textContent = 'Copy manually: ' + text;
           }
+          if (id === revision) note.scrollIntoView({block: 'center'});
         }
       });
     </script>

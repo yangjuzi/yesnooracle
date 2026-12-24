@@ -29,14 +29,18 @@
     <style>
       .font-cinzel { font-family: 'Cinzel', serif; }
       body { font-family: 'Inter', sans-serif; }
-      .risk-dot {
-        width: 15px;
-        height: 15px;
-        border-radius: 50%;
-        position: absolute;
-        transform: translate(-50%, -50%);
-        transition: all 0.3s ease;
-      }
+      .risk-board {position:relative;margin:0 0 3rem 1.5rem}
+      #risk-matrix {display:grid;grid-template-columns:repeat(5,1fr);gap:3px;aspect-ratio:1}
+      #risk-matrix span {display:grid;place-items:center;border-radius:6px;font-size:14px}
+      #risk-matrix .Low {background:#14532d}
+      #risk-matrix .Medium {background:#854d0e}
+      #risk-matrix .High {background:#991b1b}
+      #risk-matrix .occupied {outline:2px solid white;font-weight:bold}
+      .risk-x {text-align:center;margin-top:6px}
+      .risk-y {position:absolute;right:100%;top:0;writing-mode:vertical-rl;transform:rotate(180deg);font-size:13px}
+      #risk-list>div {display:flex;align-items:center;justify-content:space-between;background:#ffffff10;padding:6px;overflow-wrap:anywhere}
+      #risk-list button {min-width:40px;min-height:40px;color:#fda4af;font-size:24px}
+      #risk-form output {display:block;color:#e9d5ff}
     </style>
 </head>
 <body class="bg-black text-white">
@@ -69,7 +73,7 @@
             <div class="bg-white/5 p-6 rounded-lg">
               <h2 class="text-2xl font-semibold mb-4">Identify Your Risks</h2>
               <form id="risk-form" class="space-y-4">
-                <input type="text" id="risk-name" placeholder="Describe the potential risk..." class="w-full p-2 bg-white/10 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-400">
+                <input type="text" id="risk-name" maxlength="160" aria-label="Risk description" placeholder="Describe the potential risk..." class="w-full p-2 bg-white/10 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-400">
                 <div>
                   <label for="risk-likelihood" class="block mb-1 text-sm">Likelihood (1-5)</label>
                   <input type="range" id="risk-likelihood" min="1" max="5" value="3" class="w-full">
@@ -88,21 +92,11 @@
             <!-- Risk Matrix Visualization -->
             <div class="bg-white/5 p-6 rounded-lg">
               <h2 class="text-2xl font-semibold mb-4">Risk Matrix</h2>
-              <div class="relative aspect-square">
-                <!-- Grid Background -->
-                <div class="absolute inset-0 grid grid-cols-5 grid-rows-5 gap-0">
-                  <div class="col-span-2 row-span-2 bg-green-500/10"></div>
-                  <div class="col-span-3 row-span-2 bg-yellow-500/10"></div>
-                  <div class="col-span-2 row-span-3 bg-yellow-500/10"></div>
-                  <div class="col-span-3 row-span-3 bg-red-500/10"></div>
-                </div>
-                 <!-- Matrix Container -->
-                <div id="risk-matrix" class="relative w-full h-full">
-                   <!-- Risk dots will be plotted here -->
-                </div>
+              <div class="risk-board">
+                <div id="risk-matrix" aria-label="Risk scores"></div>
                 <!-- Labels -->
-                <div class="absolute -bottom-8 left-0 w-full text-center text-gray-400">Likelihood →</div>
-                <div class="absolute -left-12 top-0 h-full flex items-center transform -rotate-90 text-gray-400">Impact / Severity ↑</div>
+                <div class="risk-x">Likelihood →<br><small>× indicates the number of risks in a cell.</small></div>
+                <div class="risk-y">Impact / Severity ↑</div>
               </div>
             </div>
           </div>
@@ -607,11 +601,25 @@
       const riskMatrix = document.getElementById('risk-matrix');
 
       let risks = [];
+      const preview = document.createElement('output');
+      riskForm.querySelector('button').before(preview);
+      function level(score) { return score >= 15 ? 'High' : score >= 8 ? 'Medium' : 'Low'; }
+      function updatePreview() {
+        const score = riskLikelihoodInput.value * riskImpactInput.value;
+        preview.textContent = riskLikelihoodInput.value + ' × ' + riskImpactInput.value + ' = ' + score + ' · ' + level(score);
+      }
+      riskForm.addEventListener('input', updatePreview);
+      updatePreview();
+      renderRisks();
 
       riskForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const name = riskNameInput.value.trim();
-        if (!name) return;
+        if (!name) {
+          preview.textContent = 'Enter a risk description first.';
+          riskNameInput.focus();
+          return;
+        }
 
         const risk = {
           id: Date.now(),
@@ -625,41 +633,39 @@
         riskNameInput.value = '';
         riskLikelihoodInput.value = 3;
         riskImpactInput.value = 3;
+        updatePreview();
+        riskNameInput.focus();
       });
 
       function renderRisks() {
         riskList.innerHTML = '';
         riskMatrix.innerHTML = '';
-        risks.forEach(risk => {
-          // Render list item
-          const listItem = document.createElement('div');
-          listItem.className = 'flex justify-between items-center bg-white/10 p-2 rounded-md';
-          listItem.innerHTML = `
-            <span>${risk.name} (Score: ${risk.likelihood * risk.impact})</span>
-            <button data-id="${risk.id}" class="text-red-500 hover:text-red-400">×</button>
-          `;
-          riskList.appendChild(listItem);
-
-          // Render dot on matrix
-          const dot = document.createElement('div');
-          dot.className = 'risk-dot';
-          dot.style.left = `${((risk.likelihood - 1) / 4) * 100}%`;
-          dot.style.bottom = `${((risk.impact - 1) / 4) * 100}%`;
-          
-          const score = risk.likelihood * risk.impact;
-          if (score >= 15 || (risk.impact >=4 && risk.likelihood >=4)) {
-              dot.style.backgroundColor = '#ef4444'; // red
-          } else if (score >= 8) {
-              dot.style.backgroundColor = '#facc15'; // yellow
-          } else {
-              dot.style.backgroundColor = '#22c55e'; // green
+        for (let impact = 5; impact >= 1; impact--) {
+          for (let likelihood = 1; likelihood <= 5; likelihood++) {
+            const matches = risks.filter(r => r.impact === impact && r.likelihood === likelihood);
+            const score = impact * likelihood;
+            const cell = document.createElement('span');
+            cell.className = level(score);
+            cell.textContent = matches.length ? '×' + matches.length : score;
+            if (matches.length) cell.classList.add('occupied');
+            cell.title = 'Score ' + score + ': ' + matches.map(r => r.name).join(', ');
+            riskMatrix.appendChild(cell);
           }
-          
-          dot.title = `${risk.name} (L:${risk.likelihood}, I:${risk.impact})`;
-          riskMatrix.appendChild(dot);
+        }
+        risks.forEach(risk => {
+          const item = document.createElement('div');
+          const score = risk.likelihood * risk.impact;
+          const label = document.createElement('span');
+          label.textContent = risk.name + ' · ' + risk.likelihood + ' × ' + risk.impact + ' = ' + score + ' · ' + level(score);
+          const remove = document.createElement('button');
+          remove.dataset.id = risk.id;
+          remove.textContent = '×';
+          remove.setAttribute('aria-label', 'Remove ' + risk.name);
+          item.append(label, remove);
+          riskList.appendChild(item);
         });
       }
-      
+
       riskList.addEventListener('click', (e) => {
         if(e.target.tagName === 'BUTTON') {
             const id = parseInt(e.target.dataset.id);

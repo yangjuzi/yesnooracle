@@ -48,6 +48,10 @@
         background: linear-gradient(135deg, #10b981, #3b82f6);
         z-index: 10;
       }
+          #options-list span, #result-area { overflow-wrap:anywhere; min-width:0 }
+      #options-list button { color:#fda4af; min-width:40px;min-height:40px;font-size:22px }
+      #draw-btn:disabled {opacity:.55}
+      #option-input {min-width:0}
     </style>
 </head>
 <body class="bg-black text-white">
@@ -80,8 +84,8 @@
             <div class="bg-white/5 p-6 rounded-lg">
               <h2 class="text-2xl font-semibold mb-4 text-purple-400">1. Add Options</h2>
               <div class="flex gap-2 mb-4">
-                <input type="text" id="option-input" placeholder="Enter an option..." class="flex-grow bg-black/50 p-2 rounded-md border border-purple-500/30 focus:outline-none focus:border-purple-400">
-                <button id="add-btn" class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-4 rounded-lg transition">+</button>
+                <input type="text" id="option-input" aria-label="New option" maxlength="120" placeholder="Enter an option..." class="flex-grow bg-black/50 p-2 rounded-md border border-purple-500/30 focus:outline-none focus:border-purple-400">
+                <button id="add-btn" aria-label="Add option" class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-4 rounded-lg transition">+</button>
               </div>
               <h3 class="text-lg font-semibold mb-2">Options in the Hat:</h3>
               <div id="options-list" class="space-y-2 min-h-[100px] bg-black/20 p-4 rounded-md">
@@ -106,7 +110,7 @@
               <button id="draw-btn" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-lg transition" disabled>
                 Draw
               </button>
-              <div id="result-area" class="mt-4 text-xl font-bold min-h-[32px]"></div>
+              <div id="result-area" role="status" class="mt-4 text-xl font-bold min-h-[32px]"></div>
               <p class="mt-3 text-xs text-gray-500">Randomly generated, for fairness and entertainment — not professional, legal, or financial advice.</p>
             </div>
           </div>
@@ -251,7 +255,14 @@
 
       let options = [...defaultOptions];
 
+      let drawTimer;
+      const drawNote = document.createElement('p');
+      resultArea.after(drawNote);
       function updateOptionsDisplay() {
+        clearTimeout(drawTimer);
+        drawNote.textContent = '';
+        drawBtn.textContent = 'Draw';
+        resultArea.textContent = options.length < 2 ? 'Add at least two options to draw.' : '';
         optionsList.innerHTML = '';
         lotsContainer.innerHTML = '';
 
@@ -266,11 +277,14 @@
             // Update list view
             const listItem = document.createElement('div');
             listItem.className = 'flex items-center justify-between bg-black/30 p-2 rounded';
-            listItem.innerHTML = `
-                <span>${option}</span>
-                <button onclick="removeOption(${index})" class="text-red-500 hover:text-red-400">×</button>
-            `;
-            optionsList.appendChild(listItem);
+            const label = document.createElement('span');
+          label.textContent = option;
+          const remove = document.createElement('button');
+          remove.textContent = '×';
+          remove.setAttribute('aria-label', 'Remove ' + option);
+          remove.addEventListener('click', () => removeOption(index));
+          listItem.append(label, remove);
+          optionsList.appendChild(listItem);
 
             // Update lots container view
             const lot = document.createElement('div');
@@ -299,55 +313,36 @@
       function resetToDefault() {
         options = [...defaultOptions];
         updateOptionsDisplay();
-        resultArea.textContent = '';
       }
 
       function clearAllOptions() {
         options = [];
         updateOptionsDisplay();
-        resultArea.textContent = '';
       }
 
       addBtn.addEventListener('click', addOption);
-      optionInput.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') addOption();
+      optionInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.isComposing && !e.repeat) addOption();
       });
 
       resetBtn.addEventListener('click', resetToDefault);
       clearBtn.addEventListener('click', clearAllOptions);
 
       drawBtn.addEventListener('click', () => {
-        if (options.length < 2) return;
-
-        resultArea.textContent = '';
+        if (drawBtn.disabled || options.length < 2) return;
         drawBtn.disabled = true;
-
+        drawBtn.textContent = 'Drawing...';
+        resultArea.textContent = '';
         const lots = lotsContainer.querySelectorAll('.lot');
-        lots.forEach(lot => lot.classList.add('jiggle'));
-
-        setTimeout(() => {
-            const winnerIndex = Math.floor(Math.random() * options.length);
-            const winner = options[winnerIndex];
-
-            lots.forEach((lot, index) => {
-                lot.classList.remove('jiggle');
-                if (index === winnerIndex) {
-                    lot.classList.add('drawn');
-                }
-            });
-
-            setTimeout(() => {
-                resultArea.textContent = `Selected: ${winner}`;
-                drawBtn.disabled = false;
-                // Reset for next draw
-                setTimeout(() => {
-                    options.splice(winnerIndex, 1);
-                    updateOptionsDisplay();
-                }, 1500);
-
-            }, 1000);
-
-        }, 500);
+        const winnerIndex = Math.floor(Math.random() * options.length);
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!reduced) lots.forEach(lot => lot.classList.add('jiggle'));
+        drawTimer = setTimeout(() => {
+          const [winner] = options.splice(winnerIndex, 1);
+          updateOptionsDisplay();
+          resultArea.textContent = 'Selected: ' + winner;
+          drawNote.textContent = options.length + ' remaining · Winner removed from draw';
+        }, reduced ? 0 : 800);
       });
 
       updateOptionsDisplay();

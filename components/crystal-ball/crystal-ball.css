@@ -168,3 +168,12 @@
     transform: translateY(0);
   }
 }
+
+.crystal-tool { overflow-wrap: anywhere; }
+.crystal-tool .crystal-ball { display:block; width:min(58vw, 224px); height:auto; aspect-ratio:1; }
+.crystal-tool .crystal-base { width:min(50vw, 190px); height:56px; }
+.crystal-tool .mystical-smoke { pointer-events:none; }
+.crystal-tool :focus-visible { outline:3px solid #d4c4ff; outline-offset:4px; scroll-margin-top:6rem; }
+@media (prefers-reduced-motion: reduce) {
+  .crystal-tool * { animation:none !important; transition:none !important; }
+}

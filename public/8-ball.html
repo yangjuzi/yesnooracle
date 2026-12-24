@@ -15,7 +15,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
     <link rel="stylesheet" href="/tw.css">
     <style>
       .font-cinzel { font-family: 'Cinzel', serif; }
@@ -23,6 +22,12 @@
       .ball { width: 200px; height: 200px; background: radial-gradient(circle, #000 60%, #444); border-radius: 50%; position: relative; margin: 0 auto; }
       .ball::after { content: "8"; font-size: 4rem; color: #fff; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
       .answer { font-size: 1.5rem; color: #fff; text-align: center; margin-top: 20px; }
+          #magic-ball {display:block;max-width:100%;height:auto;aspect-ratio:1;background:radial-gradient(circle at 32% 20%,#78688c,#211b31 32%,#020206 68%,#413159);box-shadow:0 8px 30px #8b5cf64d,inset 0 0 0 1px #aa97d655}
+      #magic-ball::after {background:#f5efff;color:#231c32;border-radius:50%;width:48%;aspect-ratio:1;display:grid;place-items:center;font:bold 4rem Georgia,serif}
+      #shake-btn {display:block;margin:1rem auto}
+      #answer {min-height:3em;color:#e9d5ff}
+      @media(prefers-reduced-motion:no-preference){#magic-ball:disabled{animation:shakeBall .2s ease-in-out 3}}
+      @keyframes shakeBall {25%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}}
     </style>
   </head>
   <body class="bg-black text-white">
@@ -56,10 +61,10 @@
         <div class="max-w-4xl mx-auto">
           <div class="bg-white/5 backdrop-blur-lg rounded-lg p-8 shadow-2xl mb-8">
             <div class="mb-6">
-              <input type="text" id="user-question" placeholder="Ask your question to the Magic 8-Ball..." class="w-full px-4 py-3 rounded-lg text-black text-lg" />
+              <input type="text" id="user-question" aria-label="Your question (optional)" maxlength="240" placeholder="Ask a question (optional)" class="w-full px-4 py-3 rounded-lg text-black text-lg" />
             </div>
-            <div class="ball" id="magic-ball"></div>
-            <div class="answer" id="answer">Ask a question and shake the ball!</div>
+            <button class="ball" id="magic-ball" aria-label="Shake the ball"></button>
+            <div class="answer" id="answer" role="status">Ask a question and shake the ball!</div>
             <button id="shake-btn" class="mt-8 bg-gradient-to-r from-purple-600 to-pink-600 px-8 py-4 rounded-lg text-lg hover:from-purple-700 hover:to-pink-700 transition shadow-lg hover:shadow-purple-500/20">
               Shake the Magic 8-Ball
             </button>
@@ -275,16 +280,31 @@
         "Yes", "No", "Ask again later", "Definitely", "I don't think so", "Absolutely", "Not sure", "Very likely", "Unlikely", "Yes, but be cautious"
       ];
 
-      document.getElementById('shake-btn').addEventListener('click', function() {
-        const answer = answers[Math.floor(Math.random() * answers.length)];
-        document.getElementById('answer').textContent = answer;
-
-        // Trigger confetti
-        confetti({
-          particleCount: 100,
-          spread: 70,
-          origin: { y: 0.6 }
-        });
+      const ball = document.getElementById('magic-ball');
+      const shake = document.getElementById('shake-btn');
+      const question = document.getElementById('user-question');
+      const response = document.getElementById('answer');
+      const promptText = response.textContent;
+      let timer;
+      function resetBall() {
+        clearTimeout(timer);
+        ball.disabled = shake.disabled = false;
+        response.textContent = promptText;
+      }
+      function reveal() {
+        if (shake.disabled) return;
+        ball.disabled = shake.disabled = true;
+        response.textContent = 'Shaking…';
+        timer = setTimeout(() => {
+          response.textContent = answers[Math.floor(Math.random() * answers.length)];
+          ball.disabled = shake.disabled = false;
+        }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 600);
+      }
+      ball.addEventListener('click', reveal);
+      shake.addEventListener('click', reveal);
+      question.addEventListener('input', resetBall);
+      question.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.isComposing && !e.repeat) reveal();
       });
     </script>
     <!-- AdSense自动广告配置 -->
