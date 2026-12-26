@@ -200,15 +200,17 @@
     <header class="fixed w-full bg-black/80 backdrop-blur-md z-50">
       <nav class="container mx-auto px-6 py-4">
         <div class="flex justify-between items-center">
-          <div class="text-2xl font-cinzel font-bold">Yes No Oracle</div>
+          <a href="/" class="text-2xl font-cinzel font-bold">Yes No Oracle</a>
           <div class="hidden md:flex space-x-8">
             <a href="/" class="hover:text-purple-400 transition">Home</a>
             <a href="/decision-making-tools.html" class="hover:text-purple-400 transition">All Tools</a>
             <a href="/blog.html" class="hover:text-purple-400 transition">Blog</a>
           </div>
+          <button class="md:hidden p-2" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-links" style="min-width:44px;min-height:44px;font-size:24px">&#9776;</button>
         </div>
       </nav>
     </header>
+    <script defer src="/navigation.js"></script>
 
     <!-- Main Content -->
     <main class="min-h-screen pt-32 pb-24 bg-gradient-to-b from-black via-purple-900/20 to-black">
@@ -478,10 +480,20 @@
       let flips = 0;
       let heads = 0;
       const tally = document.createElement('p');
-      resultDiv.after(tally);
+      const series = document.createElement('div');
+      series.innerHTML = '<select aria-label="Match format" style="background:#251735;padding:12px;border-radius:10px"><option value="0">Unlimited</option><option value="2">Best of 3</option><option value="3">Best of 5</option></select> <button type="button" style="padding:12px">Reset statistics</button>';
+      const format = series.querySelector('select');
+      const resetStats = series.querySelector('button');
+      const recent = document.createElement('p');
+      const outcomes = [];
+      resultDiv.after(tally, recent, series);
+      format.onchange = resetStats.onclick = updateFaces;
       function updateFaces() {
         resultDiv.textContent = tally.textContent = '';
-        heads = flips = 0;
+        heads = flips = outcomes.length = 0;
+        recent.textContent = '';
+        flipBtn.disabled = false;
+        flipBtn.textContent = 'Flip Coin';
         headsLabel.textContent = headsInput.value.trim() || 'HEADS';
         tailsLabel.textContent = tailsInput.value.trim() || 'TAILS';
       }
@@ -496,7 +508,7 @@
         headsInput.readOnly = tailsInput.readOnly = true;
         resultDiv.innerHTML = '&nbsp;';
         flipBtn.textContent = 'Flipping...';
-        flipBtn.disabled = true;
+        format.disabled = resetStats.disabled = flipBtn.disabled = true;
 
         const isHeads = Math.random() < 0.5;
 
@@ -524,7 +536,7 @@
         setTimeout(() => {
           isFlipping = false;
           flipBtn.textContent = 'Flip Coin';
-          flipBtn.disabled = false;
+          format.disabled = resetStats.disabled = flipBtn.disabled = false;
           stage.classList.remove('tossing');
           shadow.classList.remove('tossing');
 
@@ -535,6 +547,15 @@
           const custom = isHeads ? headsInput.value.trim() : tailsInput.value.trim();
           resultDiv.textContent = custom ? (isHeads ? 'Heads · ' : 'Tails · ') + winnerText : winnerText;
           tally.textContent = 'Heads ' + heads + ' · Tails ' + (flips - heads) + ' · Total ' + flips;
+          const percent = Math.round(heads * 100 / flips);
+          outcomes.push(isHeads ? 'H' : 'T');
+          if (outcomes.length > 10) outcomes.shift();
+          recent.textContent = 'Heads ' + percent + '% / Tails ' + (100 - percent) + '% | Recent: ' + outcomes.join(' ');
+          if (+format.value && Math.max(heads, flips - heads) >= +format.value) {
+            resultDiv.textContent = winnerText + ' wins the series!';
+            flipBtn.disabled = true;
+            flipBtn.textContent = 'Series complete';
+          }
         }, duration + 50);
       });
 

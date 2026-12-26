@@ -65,6 +65,10 @@ const dailyQuestions = [
   "Should I marry him?",
 ];
 
+function track(event: string) {
+  (window as Window & { gtag?: (type: string, name: string) => void }).gtag?.("event", event);
+}
+
 type HistoryItem = { question: string; answer: string; timestamp: string };
 
 function hashQuestion(question: string) {
@@ -88,6 +92,7 @@ export default function OracleHero() {
   const [dailyQuestion, setDailyQuestion] = useState(
     "Today's recommended question will appear here..."
   );
+  const [remember, setRemember] = useState(true);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [notice, setNotice] = useState("");
   const [preview, setPreview] = useState(false);
@@ -154,6 +159,7 @@ export default function OracleHero() {
       setDailyQuestion(daily);
     }
     try {
+      setRemember(localStorage.getItem("rememberQuestions") !== "off");
       const items = JSON.parse(localStorage.getItem("oracle_history") || "[]");
       if (Array.isArray(items)) setHistory(items.filter(item =>
         typeof item?.question === "string" && typeof item.answer === "string" &&
@@ -200,17 +206,19 @@ export default function OracleHero() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const current = revision.current;
     setConsulting(true);
+    track("question_submit");
     timer.current = window.setTimeout(async () => {
       timer.current = null;
       const item = { question: q, answer: response, timestamp: new Date().toLocaleString() };
       const next = [item, ...history].slice(0, 10);
       setResult(item);
+      track("answer_shown");
       setConsulting(false);
       setHistory(next);
       try {
         if (!fromCache) localStorage.setItem(cacheKey,
           JSON.stringify({ answer: response, timestamp: Date.now() }));
-        localStorage.setItem("oracle_history", JSON.stringify(next));
+        if (localStorage.getItem("rememberQuestions") !== "off") localStorage.setItem("oracle_history", JSON.stringify(next));
       } catch { /* Storage is optional. */ }
 
       if (!reduce && response.startsWith("Yes")) {
@@ -227,6 +235,7 @@ export default function OracleHero() {
     ? `I asked the Oracle: "${result.question}" and got "${answer}".`
     : `My Oracle answer: ${answer}`;
   const shareToTwitter = () => {
+    track("share_click");
     window.open(
       `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`,
       "_blank", "noopener,noreferrer"
@@ -234,6 +243,7 @@ export default function OracleHero() {
   };
 
   const shareToFacebook = () => {
+    track("share_click");
     const url = "https://yesnooracle.dev/";
     window.open(
       `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
@@ -245,6 +255,7 @@ export default function OracleHero() {
     const current = revision.current;
     try {
       await navigator.clipboard.writeText(linkOnly ? url : text + " " + url);
+      track(linkOnly ? "copy_link" : "copy_result");
       if (current === revision.current) setNotice(linkOnly ? "Link copied!" : "Result copied!");
     } catch {
       if (current === revision.current) setNotice("Copy failed. Please select and copy manually.");
@@ -252,6 +263,7 @@ export default function OracleHero() {
   };
 
   const shareResult = async () => {
+    track("share_click");
     const current = revision.current;
     setNotice("");
     try {
@@ -348,7 +360,7 @@ export default function OracleHero() {
             <div className="mt-6">
               <div className="text-center mb-4">
                 {cached && <p className="text-sm text-purple-200 mb-2">Same question, same answer for one hour.</p>}
-                <button className="rounded-lg bg-purple-700 hover:bg-purple-600 px-5 py-3 mb-3" onClick={() => edit("", true)}>
+                <button className="rounded-lg bg-purple-700 hover:bg-purple-600 px-5 py-3 mb-3" onClick={() => { track("ask_again"); edit("", true); }}>
                   Ask Another Question
                 </button>
                 <label className="block text-sm text-gray-300 mb-3">
@@ -391,8 +403,9 @@ export default function OracleHero() {
                 {preview && result && <ResultCard answer={result.answer} question={includeQuestion ? result.question : ""} />}
                 <p role="status" className="text-sm text-purple-200 mt-2">{notice}</p>
                 <div className="mt-3 flex justify-center gap-4 text-sm text-purple-300">
-                  <a href="/crystal-ball">Crystal Ball</a>
-                  <a href="/pendulum">Pendulum</a>
+                  <a onClick={() => track("related_tool_click")} href="/coin-flip.html">Coin Flip</a>
+                  <a onClick={() => track("related_tool_click")} href="/crystal-ball">Crystal Ball</a>
+                  <a onClick={() => track("related_tool_click")} href="/pendulum">Pendulum</a>
                 </div>
               </div>
             </div>
@@ -436,6 +449,16 @@ export default function OracleHero() {
               Clear History
             </button>
           </div>
+          <label className="block mb-3 text-sm text-gray-300">
+            <input type="checkbox" checked={remember} onChange={e => {
+              const enabled = e.target.checked;
+              try {
+                localStorage.setItem("rememberQuestions", enabled ? "on" : "off");
+                if (!enabled) localStorage.removeItem("oracle_history");
+                setRemember(enabled);
+              } catch { alert("Could not update browser storage."); }
+            }} /> Remember questions on this device (off clears saved history, keeping this session)
+          </label>
           <div className="space-y-2 max-h-48 overflow-y-auto">
             {history.length === 0 ? (
               <p className="text-gray-400 text-center text-sm">

@@ -1,0 +1,18 @@
+#directory {display:grid;grid-template-columns: 3fr 2fr;gap:10px;max-width:640px;margin:0 auto 18px}
+#directory :is(input,select) {min-width:0;border:1px solid #865bb5;background:#181125;border-radius:12px;padding:12px;color:white}
+#directory p {grid-column:1/-1;color:#cfb8e8;text-align:center;font-size:14px}
+.tool-card {position:relative}
+.tool-card button {position:absolute;right:0;top:0;font-size:24px;color:#ffd781;width:44px;height:44px}
+@media(max-width:767px){
+  section:has(#directory) {padding-top:90px}
+  h1:has(~ #directory) {font-size:25px;line-height:1.2;margin-bottom:12px}
+  h1 + p:has(~ #directory) {font-size:15px;line-height:1.45;margin-bottom:18px}
+  .tool-section h2 {font-size:21px;margin-bottom:8px}
+  .tool-section p {margin-bottom:12px}
+  .tool-section .grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .tool-section .tool-card {padding:12px;overflow-wrap:anywhere}
+  .tool-card:not([hidden]) {display:flex;flex-direction:column}
+  .tool-card h3 {font-size:16px;line-height:1.2;margin-bottom:8px}
+  .tool-card p {font-size:13px;line-height:1.4}
+  .tool-card a {margin-top:auto;font-size:14px}
+}

@@ -56,27 +56,17 @@
     <header class="fixed w-full bg-black/80 backdrop-blur-md z-50">
       <nav class="container mx-auto px-6 py-4">
         <div class="flex justify-between items-center">
-          <div class="text-2xl font-cinzel font-bold">Yes No Oracle</div>
+          <a href="/" class="text-2xl font-cinzel font-bold">Yes No Oracle</a>
           <div class="hidden md:flex space-x-8">
             <a href="/" class="hover:text-purple-400 transition">Home</a>
             <a href="/decision-making-tools.html" class="hover:text-purple-400 transition">All Tools</a>
             <a href="/blog.html" class="hover:text-purple-400 transition">Blog</a>
           </div>
-          <div class="relative">
-            <select id="language-select" class="appearance-none bg-white/10 text-white px-4 py-2 pr-8 rounded-lg cursor-pointer hover:bg-white/20 transition focus:outline-none focus:ring-2 focus:ring-purple-400 [&>option]:text-black">
-              <option value="en">English</option>
-              <option value="zh">中文</option>
-              <option value="es">Español</option>
-            </select>
-            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-white">
-              <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"/>
-              </svg>
-            </div>
-          </div>
+          <button class="md:hidden p-2" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-links" style="min-width:44px;min-height:44px;font-size:24px">&#9776;</button>
         </div>
       </nav>
     </header>
+    <script defer src="/navigation.js"></script>
 
     <!-- Terms of Service Section -->
     <section class="min-h-screen pt-32 pb-24 bg-gradient-to-b from-black via-purple-900/20 to-black">

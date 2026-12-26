@@ -80,7 +80,7 @@ export default function TopQuestions() {
         Popular Yes/No Questions
       </h2>
       <p className="text-gray-400 text-sm mb-3">
-        Click any question to ask the oracle
+        Choose a question or write your own, then submit.
       </p>
 
       <div
@@ -130,7 +130,8 @@ export default function TopQuestions() {
         }
         @media (max-width: 767px), (pointer: coarse), (prefers-reduced-motion: reduce) {
           .marquee-track { animation: none; }
-          .marquee-mask { overflow-x: auto; mask-image: none; scroll-snap-type: x proximity; }
+          .marquee-mask { overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(to right, black 95%, transparent); scroll-snap-type: x proximity; }
+          .marquee-mask::-webkit-scrollbar { display: none; }
           .marquee-group[aria-hidden] { display: none; }
           .marquee-group button { scroll-snap-align: start; min-height: 44px; max-width: 78vw; white-space: normal; }
         }

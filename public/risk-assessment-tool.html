@@ -49,15 +49,17 @@
     <header class="fixed w-full bg-black/80 backdrop-blur-md z-50">
       <nav class="container mx-auto px-6 py-4">
         <div class="flex justify-between items-center">
-          <div class="text-2xl font-cinzel font-bold">Yes No Oracle</div>
+          <a href="/" class="text-2xl font-cinzel font-bold">Yes No Oracle</a>
           <div class="hidden md:flex space-x-8">
             <a href="/" class="hover:text-purple-400 transition">Home</a>
             <a href="/decision-making-tools.html" class="hover:text-purple-400 transition">All Tools</a>
             <a href="/blog.html" class="hover:text-purple-400 transition">Blog</a>
           </div>
+          <button class="md:hidden p-2" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-links" style="min-width:44px;min-height:44px;font-size:24px">&#9776;</button>
         </div>
       </nav>
     </header>
+    <script defer src="/navigation.js"></script>
 
     <!-- Main Content -->
     <main class="min-h-screen pt-32 pb-24 bg-gradient-to-b from-black via-purple-900/20 to-black">
