@@ -293,6 +293,28 @@
           </div>
         </div>
       </div>
+    <section class="max-w-4xl mx-auto px-6 py-12">
+          <h2 class="text-2xl font-semibold text-purple-300 mb-4 mt-8">How to build a wheel that gives everyone a fair choice</h2>
+          <p class="text-gray-300 leading-relaxed mb-5">A spinning wheel turns a drawing of lots into something a room can watch. With paper slips, you have to open the container to check what went in. A divided disk puts the entire shortlist on display before anyone spins. That is the useful part of the old prize wheel format for a modern group decision. Someone can still say "That venue closes on Tuesdays" while there is time to change the list.</p>
+          <h3 class="text-lg font-semibold text-white mb-2">Two choices, a shortlist or a roster?</h3>
+          <p class="text-gray-300 leading-relaxed mb-5">For a yes or no question, the preset repeats each answer six times around the circle. Count the entries for each label. Six of twelve gives each side half the chances. A custom wheel with one entry for each of two alternatives works just as well. Use real names such as "walk home" and "take the bus" if anyone might forget which action a yes stands for.</p>
+          <p class="text-gray-300 leading-relaxed mb-5">For a personal choice, try three or four distinct actions. Imagine that you have half an hour before a friend arrives. "Read a chapter", "water the plants" and "make a snack" are all things you can start now. Adding "finish my book" would give reading a second chance under a different label. Decide whether you intended that extra weight.</p>
+          <p class="text-gray-300 leading-relaxed mb-5">A larger list makes sense when the entries represent people. Up to twelve players can share this wheel. If you want to choose several different winners, use <a class="text-purple-300 underline" href="/draw-lots.html">Draw Lots</a> instead. A single spin does not remove a winner from the next draw.</p>
+          <h2 class="text-2xl font-semibold text-purple-300 mb-4 mt-8">A worked example for a film night</h2>
+          <h3 class="text-lg font-semibold text-white mb-2">1. Agree on the question before adding titles</h3>
+          <p class="text-gray-300 leading-relaxed mb-5">Four friends each suggest one film. Two suggest the same comedy. Should each friend have one chance, or should each film have one chance? In the first version, the comedy has two of four chances. In the second it has one of three. Both rules can be reasonable, but changing rules after the result will make the choice hard to defend.</p>
+          <h3 class="text-lg font-semibold text-white mb-2">2. Build the list to match the rule</h3>
+          <p class="text-gray-300 leading-relaxed mb-5">For one chance per film, clear the preset and enter the three titles once each. For one chance per person, enter the four friends' names instead and have everyone announce their pick first. This also avoids the editor's duplicate label check. Review the list aloud, especially if a long title is hard to read on a phone.</p>
+          <h3 class="text-lg font-semibold text-white mb-2">3. Set a stopping condition</h3>
+          <p class="text-gray-300 leading-relaxed mb-5">Decide whether a missing film is grounds for another spin. Check availability first if you can. If the winner turns out to require a subscription nobody has, remove it and repeat with the remaining choices. If just two remain, a <a class="text-purple-300 underline" href="/coin-flip.html">coin flip</a> can settle the last step without rebuilding the wheel.</p>
+          <h2 class="text-2xl font-semibold text-purple-300 mb-4 mt-8">Questions about repeat spins</h2>
+          <h3 class="text-lg font-semibold text-white mb-2">Does a run of yes answers make no more likely?</h3>
+          <p class="text-gray-300 leading-relaxed mb-5">The preset does not keep a debt to either answer. After three yes results there are still six no entries out of twelve. A useful classroom exercise is to predict the next result, record ten spins and circle every repeated pair. Compare notes with another group. Both groups can use the same wheel and see quite different runs.</p>
+          <h3 class="text-lg font-semibold text-white mb-2">Why won't the editor accept another option?</h3>
+          <p class="text-gray-300 leading-relaxed mb-5">Check for a blank label, an exact duplicate or a full list. The default wheel already uses twelve slots. Clear it before starting your own list, and add at least two entries. Give people with identical first names different initials so the displayed result identifies one person.</p>
+          <h3 class="text-lg font-semibold text-white mb-2">What if the group keeps rejecting the winner?</h3>
+          <p class="text-gray-300 leading-relaxed mb-5">Ask each person for one reason they would veto an option. A long journey or a fixed closing time may rule out several places at once. When the remaining alternatives differ on several things that matter, compare them in a <a class="text-purple-300 underline" href="/decision-matrix.html">decision matrix</a>. A wheel gives every entry a chance even when one of them is a poor fit.</p>
+        </section>
     </section>
 
     <!-- Footer -->
@@ -368,6 +390,12 @@
       // 默认选项：yes和no
       let options = ['Yes', 'No', 'Yes', 'No', 'Yes', 'No', 'Yes', 'No', 'Yes', 'No', 'Yes', 'No'];
       let isSpinning = false;
+      let rotation = 0;
+      function escapeLabel(text) {
+        const span = document.createElement('span');
+        span.textContent = text;
+        return span.innerHTML;
+      }
 
       // 页面加载时初始化默认选项
       document.addEventListener('DOMContentLoaded', function() {
@@ -376,6 +404,7 @@
       });
 
       function addOption() {
+        if (isSpinning) return;
         const input = document.getElementById('option-input');
         const option = input.value.trim();
         
@@ -396,24 +425,28 @@
       }
 
       function removeOption(index) {
+        if (isSpinning) return;
         options.splice(index, 1);
         updateOptionsList();
         updateWheel();
       }
 
       function clearOptions() {
+        if (isSpinning) return;
         options = [];
         updateOptionsList();
         updateWheel();
       }
 
       function addSampleOptions() {
+        if (isSpinning) return;
         options = ['Go for it', 'Wait a bit', 'Ask someone', 'Research more'];
         updateOptionsList();
         updateWheel();
       }
 
       function resetToYesNo() {
+        if (isSpinning) return;
         options = ['Yes', 'No', 'Yes', 'No', 'Yes', 'No', 'Yes', 'No', 'Yes', 'No', 'Yes', 'No'];
         updateOptionsList();
         updateWheel();
@@ -427,7 +460,7 @@
         }
 
         // 统计每个选项出现的次数
-        const optionCounts = {};
+        const optionCounts = Object.create(null);
         options.forEach(option => {
           optionCounts[option] = (optionCounts[option] || 0) + 1;
         });
@@ -435,8 +468,8 @@
         // 显示选项和其出现次数
         list.innerHTML = Object.entries(optionCounts).map(([option, count]) => `
           <div class="flex items-center justify-between bg-black/30 p-3 rounded">
-            <span>${option} ${count > 1 ? `(×${count})` : ''}</span>
-            <button onclick="removeAllInstances('${option}')" class="text-red-400 hover:text-red-300 ml-2">
+            <span>${escapeLabel(option)} ${count > 1 ? `(×${count})` : ''}</span>
+            <button onclick="removeAllInstances(options[${options.indexOf(option)}])" class="text-red-400 hover:text-red-300 ml-2">
               ×
             </button>
           </div>
@@ -444,12 +477,14 @@
       }
 
       function removeAllInstances(optionToRemove) {
+        if (isSpinning) return;
         options = options.filter(option => option !== optionToRemove);
         updateOptionsList();
         updateWheel();
       }
 
       function updateWheel() {
+        document.getElementById('result').textContent = '';
         const wheel = document.getElementById('wheel');
         const spinBtn = document.getElementById('spin-btn');
         
@@ -520,7 +555,7 @@
                   dominant-baseline="middle"
                   transform="rotate(${textAngle}, ${textX}, ${textY})"
                   style="text-shadow: 1px 1px 2px rgba(0,0,0,0.8);">
-              ${option}
+              ${escapeLabel(option)}
             </text>
           `;
         }
@@ -542,19 +577,21 @@
         
         // Random rotation
         const rotations = Math.floor(Math.random() * 5) + 5; // 5-9 rotations
-        const finalAngle = Math.random() * 360;
-        const totalRotation = rotations * 360 + finalAngle;
+        const index = Math.floor(Math.random() * options.length);
+        const selectedOption = options[index];
+        // The pointer is at twelve o'clock. Land on the selected sector's center.
+        const target = 360 - (index + 0.5) * 360 / options.length;
+        rotation += rotations * 360 + target - rotation % 360;
         
-        wheel.style.transform = `rotate(${totalRotation}deg)`;
+        wheel.style.transform = `rotate(${rotation}deg)`;
         
         setTimeout(() => {
-          // Select random option
-          const selectedOption = options[Math.floor(Math.random() * options.length)];
+
           
           result.innerHTML = `
             <div class="text-center">
               <div class="text-2xl font-cinzel text-purple-400 mb-2">🎉 Decision Made!</div>
-              <div class="text-xl font-semibold">${selectedOption}</div>
+              <div class="text-xl font-semibold">${escapeLabel(selectedOption)}</div>
             </div>
           `;
           

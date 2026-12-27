@@ -93,7 +93,7 @@
           <!-- All Possible Answers -->
           <div class="bg-white/5 backdrop-blur-lg rounded-lg p-8 shadow-2xl mb-8">
             <h2 class="text-2xl font-cinzel font-semibold mb-6 text-center text-purple-400">All Possible Answers</h2>
-            <div class="grid md:grid-cols-3 gap-6">
+            <div id="answer-bank" class="grid md:grid-cols-3 gap-6">
               <div>
                 <h3 class="text-lg font-semibold mb-3 text-green-400">Positive Responses</h3>
                 <ul class="text-gray-300 space-y-1 text-sm">
@@ -209,7 +209,32 @@
       </div>
     </section>
 
-<footer class="py-16 bg-black border-t border-white/10">
+<section class="max-w-4xl mx-auto px-6 py-12">
+          <h2 class="text-2xl font-semibold text-purple-300 mb-4 mt-8">Reading the twenty replies as a set</h2>
+          <p class="text-gray-300 mb-5"><a class="text-purple-300 underline" href="/blog/magic-8-ball-odds.html">Magic 8-Ball odds: why do answers repeat?</a> Try a 21-shake experiment with friends.</p>
+          <p class="text-gray-300 leading-relaxed mb-5">The familiar pool ball shape hides a second idea from tabletop games. Inside the traditional toy, a twenty-sided piece carries short messages on its faces. A small window limits what you can see to a single reply. That physical constraint helps explain why so many lines sound like telegrams. There is room for a verdict and very little room to explain it.</p>
+          <p class="text-gray-300 leading-relaxed mb-5">Here the window shows a line drawn from the list on this page. You can count ten positive lines, five neutral lines and five negative ones. Each line gets one place in the draw. That means half the list leans positive, one quarter leaves the question open and one quarter leans negative. The three headings do not have equal chances.</p>
+          <h3 class="text-lg font-semibold text-white mb-2">What happens if you ignore every neutral reply?</h3>
+          <p class="text-gray-300 leading-relaxed mb-5">Suppose two friends agree to keep shaking until they get a firm answer. They have effectively narrowed their list to fifteen lines. Ten of those lean yes, so two out of three decisive replies will lean yes on average. If the friends want equal chances of picking their routes home, they should agree on heads and tails and use a <a class="text-purple-300 underline" href="/coin-flip.html">coin flip</a>.</p>
+          <h2 class="text-2xl font-semibold text-purple-300 mb-4 mt-8">Three ways to play with the same question</h2>
+          <p class="text-gray-300 leading-relaxed mb-5">Imagine you have an unfinished sketch and a neighborhood exhibition is accepting entries. You type "Should I enter my sketch in the Saturday show?" You can put the question into words without including your name or the name of the venue. The text helps you remember what you meant when you see the answer.</p>
+          <h3 class="text-lg font-semibold text-white mb-2">Step one. Give a positive line a small job</h3>
+          <p class="text-gray-300 leading-relaxed mb-5">Before shaking, decide what you would actually do with an encouraging reply. For this example, "It is certain" could mean spending ten minutes looking up the entry rules. It cannot tell you that a judge will select your work. Keep those two ideas separate so a playful answer stays useful.</p>
+          <h3 class="text-lg font-semibold text-white mb-2">Step two. Make room for a pause</h3>
+          <p class="text-gray-300 leading-relaxed mb-5">If you get "Ask again later", put down the phone and complete one sentence on paper. "I would enter if I knew ..." might end with "whether a pencil drawing counts" or "how to mount the paper". Now there is a specific question for the organizer. Another shake cannot supply that missing detail.</p>
+          <h3 class="text-lg font-semibold text-white mb-2">Step three. Listen to your objection</h3>
+          <p class="text-gray-300 leading-relaxed mb-5">Imagine reading "Very doubtful" and immediately thinking that you have waited all year to show the drawing. Write down that objection while it is fresh. You may care more about joining the event than about being selected. A different next step might be attending an open studio, even if you decide to keep the sketch at home.</p>
+          <h2 class="text-2xl font-semibold text-purple-300 mb-4 mt-8">More questions from first-time players</h2>
+          <h3 class="text-lg font-semibold text-white mb-2">Is a specific sentence rarer than a negative answer?</h3>
+          <p class="text-gray-300 leading-relaxed mb-5">Yes. One named sentence occupies one of twenty places, or five percent. A negative reply can come from any of five places, or twenty-five percent. To try this with friends, have one player predict a category and another name an exact phrase. Compare how often each prediction comes through over several turns.</p>
+          <h3 class="text-lg font-semibold text-white mb-2">Can two different questions receive exactly the same words?</h3>
+          <p class="text-gray-300 leading-relaxed mb-5">They can. The draw uses the same pool each time. A phrase stays available even after it has just appeared. If you see the same reply to questions about a drawing and a picnic, the coincidence says nothing about how those events are connected.</p>
+          <h3 class="text-lg font-semibold text-white mb-2">Should I change the wording when the answer feels backwards?</h3>
+          <p class="text-gray-300 leading-relaxed mb-5">Look for a negative inside your question. A yes to "Should I skip practice?" means staying away. A yes to "Should I go to practice?" means attending. Use a positive action verb and a time limit before you shake so you will know exactly what a short answer refers to.</p>
+          <h3 class="text-lg font-semibold text-white mb-2">Which version works for a party?</h3>
+          <p class="text-gray-300 leading-relaxed mb-5">Pass a physical toy around if taking turns is part of the fun. On a shared screen, let one person read a fictional question and another reveal the reply. For a faster round where nobody has to interpret a phrase, try the <a class="text-purple-300 underline" href="/yes-no-button">Yes No Button</a>.</p>
+        </section>
+    <footer class="py-16 bg-black border-t border-white/10">
   <div class="container mx-auto px-6">
     <div class="grid grid-cols-1 md:grid-cols-5 gap-8">
       <div class="md:col-span-2">
@@ -278,9 +303,7 @@
 </footer>
 
     <script>
-      const answers = [
-        "Yes", "No", "Ask again later", "Definitely", "I don't think so", "Absolutely", "Not sure", "Very likely", "Unlikely", "Yes, but be cautious"
-      ];
+      const answers = Array.from(document.querySelectorAll('#answer-bank li'), item => item.textContent.replace(/^\s*\u2022\s*/, ''));
 
       const ball = document.getElementById('magic-ball');
       const shake = document.getElementById('shake-btn');
