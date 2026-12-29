@@ -34,7 +34,7 @@
     <!-- Blog -->
     <url>
         <loc>https://yesnooracle.dev/blog.html</loc>
-        <lastmod>2026-12-28</lastmod>
+        <lastmod>2026-12-29</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.9</priority>
     </url>
@@ -279,5 +279,9 @@
     <url>
         <loc>https://yesnooracle.dev/blog/yes-no-wheel-fair-draw.html</loc>
         <lastmod>2026-12-28</lastmod>
+    </url>
+    <url>
+        <loc>https://yesnooracle.dev/blog/yes-or-no-oracle-same-answer.html</loc>
+        <lastmod>2026-12-29</lastmod>
     </url>
 </urlset>
