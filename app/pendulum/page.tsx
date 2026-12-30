@@ -279,7 +279,8 @@ export default function PendulumPage() {
                   <p className="text-gray-300">
                     Keep a journal of your pendulum sessions. Note the
                     questions asked, responses received, and how they relate
-                    to actual outcomes over time.
+                    to actual outcomes over time.{" "}
+                    <a className="text-purple-300 underline" href="/blog/pendulum-journal.html#worksheet">Print a blank pendulum journal sheet</a>
                   </p>
                 </div>
               </div>
