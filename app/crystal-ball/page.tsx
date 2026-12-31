@@ -35,6 +35,9 @@ export default function CrystalBallPage() {
 
           <div className="max-w-4xl mx-auto">
             <CrystalBallTool />
+          <p className="text-center mt-6 text-indigo-200">
+            Playing with friends? Try <a className="underline" href="/blog/crystal-ball-new-years-eve-game.html">a crystal ball game for New Year&apos;s Eve</a>.
+          </p>
 
             {/* Mystical Elements */}
             <div className="bg-white/5 rounded-lg p-8 shadow-2xl">
