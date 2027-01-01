@@ -1,5 +1,7 @@
 "use client";
 
+import { ReadingPanel, ReadingQuestion } from "../ReadingPanel";
+
 import { useState, useRef, useEffect } from "react";
 import "./crystal-ball.css";
 
@@ -45,10 +47,6 @@ export default function CrystalBallTool() {
   } | null>(null);
 
   const input = useRef<HTMLInputElement>(null);
-  const output = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (vision) output.current?.scrollIntoView({ block: "nearest" });
-  }, [vision]);
 
   const timer = useRef<number | null>(null);
   const [invalid, setInvalid] = useState(false);
@@ -75,7 +73,7 @@ export default function CrystalBallTool() {
       return;
     }
     setVision(null);
-    if (window.matchMedia("(max-width: 640px)").matches) input.current?.blur();
+    if (window.matchMedia("(max-width: 767px)").matches) input.current?.blur();
     setConsulting(true);
     timer.current = window.setTimeout(() => {
       timer.current = null;
@@ -117,36 +115,38 @@ export default function CrystalBallTool() {
           {consulting ? "Consulting..." : "Reveal My Vision"}
         </button>
       </form>
-      <div ref={output} role="status" aria-atomic="true">
-        {consulting && <p className="text-center mt-4">The mists are gathering... your vision is forming...</p>}
-        {vision && (
-          <div className="fade-in">
-            <div className="vision-text">
-              <div className="text-center">
-                <div className="text-lg font-semibold mb-4 text-indigo-300">
-                  The Crystal Ball Reveals...
-                </div>
-                <div className="text-base mb-4 text-gray-300">
-                  &quot;{vision.question}&quot;
-                </div>
-                <div className="text-lg leading-relaxed font-medium">
-                  {vision.text}
-                </div>
-                <div className="text-sm text-gray-400 mt-6">
-                  ✨ The visions are ever-changing ✨
+      <ReadingPanel ready={Boolean(vision)}>
+        <div role="status" aria-atomic="true">
+          {consulting && <p className="text-center mt-4">The mists are gathering... your vision is forming...</p>}
+          {vision && (
+            <div className="fade-in">
+              <div className="vision-text">
+                <div className="text-center">
+                  <div className="text-lg font-semibold mb-4 text-indigo-300">
+                    The Crystal Ball Reveals...
+                  </div>
+                  <div className="text-base mb-4 text-gray-300">
+                    <ReadingQuestion text={vision.question} />
+                  </div>
+                  <div className="text-lg leading-relaxed font-medium">
+                    {vision.text}
+                  </div>
+                  <div className="text-sm text-gray-400 mt-6">
+                    ✨ The visions are ever-changing ✨
+                  </div>
                 </div>
               </div>
             </div>
+          )}
+        </div>
+        {(consulting || vision) && (
+          <div className="text-center mt-3">
+            <button onClick={resetCrystalBall} className="px-5 py-3 rounded-xl border border-indigo-400">
+              {consulting ? "Cancel" : "Seek Another Vision"}
+            </button>
           </div>
         )}
-      </div>
-      {(consulting || vision) && (
-        <div className="text-center mt-3">
-          <button onClick={resetCrystalBall} className="px-5 py-3 rounded-xl border border-indigo-400">
-            {consulting ? "Cancel" : "Seek Another Vision"}
-          </button>
-        </div>
-      )}
+      </ReadingPanel>
 
       <p className="text-center text-xs text-gray-500 mt-6">
         For reflection and entertainment only. Results are randomly generated in

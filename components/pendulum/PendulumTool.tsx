@@ -1,5 +1,7 @@
 "use client";
 
+import { ReadingPanel, ReadingQuestion } from "../ReadingPanel";
+
 import { useEffect, useRef, useState } from "react";
 import "./pendulum.css";
 
@@ -68,7 +70,7 @@ export default function PendulumTool() {
         setConsulting(false);
       }, 2200);
     }
-    if (window.matchMedia("(max-width: 640px)").matches) input.current?.blur();
+    if (window.matchMedia("(max-width: 767px)").matches) input.current?.blur();
     board.current?.scrollIntoView({ block: "center", behavior: reduced ? "instant" : "smooth" });
   }
 
@@ -116,25 +118,27 @@ export default function PendulumTool() {
         </svg>
         <div className="flex"><span>YES</span><span>NO</span></div>
       </div>
-      <div role="status" aria-atomic="true">
-        {consulting && <span className="sr-only">Consulting the pendulum...</span>}
-        {result && (
-          <div className="mt-5">
-            <p className="text-sm text-violet-300">The Pendulum Has Spoken</p>
-            <strong className={result.answer === "yes" ? "text-4xl text-emerald-300" : "text-4xl text-rose-300"}>
-              {result.answer.toUpperCase()}
-            </strong>
-            <p dir="auto" className="my-2 text-gray-300">“{result.question}”</p>
-            <p>{result.interpretation}</p>
-          </div>
+      <ReadingPanel ready={Boolean(result)}>
+        <div role="status" aria-atomic="true">
+          {consulting && <span className="sr-only">Consulting the pendulum...</span>}
+          {result && (
+            <div className="mt-5">
+              <p className="text-sm text-violet-300">The Pendulum Has Spoken</p>
+              <strong className={result.answer === "yes" ? "text-4xl text-emerald-300" : "text-4xl text-rose-300"}>
+                {result.answer.toUpperCase()}
+              </strong>
+              <div className="my-2 text-gray-300"><ReadingQuestion text={result.question} /></div>
+              <p>{result.interpretation}</p>
+            </div>
+          )}
+        </div>
+        {(consulting || result) && (
+          <button className="mt-3 px-5 py-3 rounded-xl border border-violet-400/60 hover:bg-violet-500/20"
+            onClick={() => { edit(consulting ? question : ""); input.current?.focus(); }}>
+            {consulting ? "Cancel" : "Ask Another Question"}
+          </button>
         )}
-      </div>
-      {(consulting || result) && (
-        <button className="mt-3 px-5 py-3 rounded-xl border border-violet-400/60 hover:bg-violet-500/20"
-          onClick={() => { edit(consulting ? question : ""); input.current?.focus(); }}>
-          {consulting ? "Cancel" : "Ask Another Question"}
-        </button>
-      )}
+      </ReadingPanel>
       <p className="text-xs text-gray-400 mt-4">
         For reflection and entertainment only. Results are randomly generated in your browser — not a prediction or professional advice.
       </p>

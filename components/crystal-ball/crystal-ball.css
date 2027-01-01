@@ -183,3 +183,7 @@
   .crystal-tool .crystal-base { width: min(44vw, 155px); height: 40px; }
   .crystal-tool .mystical-smoke { pointer-events: none; }
 }
+
+@media (max-width: 767px) {
+  .crystal-tool .vision-text { padding: 14px; margin: 12px 0; }
+}
