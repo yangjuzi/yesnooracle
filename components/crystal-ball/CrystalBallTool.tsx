@@ -1,6 +1,6 @@
 "use client";
 
-import { ReadingPanel, ReadingQuestion } from "../ReadingPanel";
+import { ReadingPanel, ReadingQuestion, useReadingInput } from "../ReadingPanel";
 
 import { useState, useRef, useEffect } from "react";
 import "./crystal-ball.css";
@@ -46,7 +46,7 @@ export default function CrystalBallTool() {
     text: string;
   } | null>(null);
 
-  const input = useRef<HTMLInputElement>(null);
+  const input = useReadingInput();
 
   const timer = useRef<number | null>(null);
   const [invalid, setInvalid] = useState(false);
@@ -99,7 +99,7 @@ export default function CrystalBallTool() {
           placeholder="What do you seek to know?"
           className="block w-full max-w-md mx-auto px-4 py-3 rounded-xl bg-black/40 border border-indigo-400" />
         {invalid && <p role="alert" id="crystal-error" className="text-rose-300 mt-2">Please enter a question first.</p>}
-        <div className="relative mx-auto mt-6 w-fit">
+        <div className="vision-orb relative mx-auto mt-6 w-fit">
           <div
             className={`mystical-smoke${consulting ? " active" : ""}`}
             aria-hidden="true"

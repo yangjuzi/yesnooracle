@@ -2,6 +2,36 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 
+// Some mobile keyboards resize only the visual viewport.
+export function useReadingInput() {
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const field = input.current;
+    if (!field) return;
+    const viewport = window.visualViewport;
+    let frame = 0;
+    function fit() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (!field || document.activeElement !== field || (viewport && viewport.scale !== 1)) return;
+        const height = viewport?.height ?? window.innerHeight;
+        if (window.innerWidth > 767 || height > 500) return;
+        const top = field.getBoundingClientRect().top - (viewport?.offsetTop ?? 0);
+        if (top < 84 || top + 130 > height) window.scrollBy({ top: top - 96, behavior: "instant" });
+      });
+    }
+    const target = viewport ?? window;
+    target.addEventListener("resize", fit);
+    field.addEventListener("focus", fit);
+    return () => {
+      cancelAnimationFrame(frame);
+      target.removeEventListener("resize", fit);
+      field.removeEventListener("focus", fit);
+    };
+  }, []);
+  return input;
+}
+
 export function ReadingPanel({ ready, children }: { ready: boolean; children: ReactNode }) {
   const panel = useRef<HTMLDivElement>(null);
 

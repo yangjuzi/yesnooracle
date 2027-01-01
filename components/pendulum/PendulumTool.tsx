@@ -1,6 +1,6 @@
 "use client";
 
-import { ReadingPanel, ReadingQuestion } from "../ReadingPanel";
+import { ReadingPanel, ReadingQuestion, useReadingInput } from "../ReadingPanel";
 
 import { useEffect, useRef, useState } from "react";
 import "./pendulum.css";
@@ -33,7 +33,7 @@ export default function PendulumTool() {
   const [invalid, setInvalid] = useState(false);
   const [reading, setReading] = useState<Reading | null>(null);
   const [consulting, setConsulting] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
+  const input = useReadingInput();
   const board = useRef<HTMLDivElement>(null);
   const timer = useRef<number | null>(null);
   const result = consulting ? null : reading;
