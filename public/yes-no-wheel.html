@@ -37,8 +37,8 @@
       
       .wheel-container {
         position: relative;
-        width: 350px;
-        height: 350px;
+        width: min(100%, 350px);
+        aspect-ratio: 1;
         margin: 0 auto;
       }
       
@@ -126,6 +126,28 @@
         cursor: not-allowed;
         transform: translate(-50%, -50%);
       }
+      #wheel-layout > *, #option-input { min-width: 0; }
+      #wheel-options summary { cursor: pointer; min-height: 44px; }
+      #wheel-options h2 { display: inline; }
+      #options-list button { min-width: 44px; min-height: 44px; }
+      #options-list span, #result { overflow-wrap: anywhere; }
+      #wheel-options[open] summary { margin-bottom: 12px; }
+      #spin-btn { font-size: 15px; }
+      @media (max-width: 1023px) {
+        #wheel-layout { grid-template-columns: minmax(0,1fr); gap: 16px; }
+        #wheel-options { order: 2; padding: 14px; }
+        #wheel-options h2 { font-size: 18px; }
+        #wheel-options summary { line-height: 44px; }
+        #wheel-options button { min-height: 44px; }
+        #result { margin-top: 12px; }
+      }
+      @media (max-width: 767px) {
+        section:has(> .container #wheel-layout) { padding-top: 88px; }
+        .max-w-6xl:has(> #wheel-layout) > div:first-child { margin-bottom: 4px; }
+        h1:has(~ #wheel-layout) { font-size: 27px; line-height: 1.2; margin-bottom: 8px; }
+        h1 + p:has(~ #wheel-layout) { font-size: 15px; line-height: 1.4; margin-bottom: 32px; }
+      }
+      @media (prefers-reduced-motion: reduce) { #wheel { transition: none; } }
     </style>
   </head>
   <body class="bg-black text-white">
@@ -164,10 +186,10 @@
             When you're truly stuck, a random spin can reveal what you really want. The wheel comes pre-loaded with Yes/No options - just spin to get started, or add your own custom options.
           </p>
 
-          <div class="grid lg:grid-cols-2 gap-12 items-start">
+          <div id="wheel-layout" class="grid lg:grid-cols-2 gap-12 items-start">
             <!-- Options Input -->
-            <div class="bg-white/5 backdrop-blur-lg rounded-lg p-8">
-              <h2 class="text-2xl font-semibold mb-4 text-purple-400">Customize Your Options</h2>
+            <details id="wheel-options" open class="bg-white/5 backdrop-blur-lg rounded-lg p-8">
+              <summary><h2 class="text-2xl font-semibold text-purple-400">Customize Your Options</h2></summary>
               <p class="text-gray-300 text-sm mb-6">The wheel is pre-loaded with Yes/No options (6 each). You can add more options or customize as needed.</p>
               
               <div class="flex gap-3 mb-6">
@@ -215,7 +237,7 @@
                   Add Sample Options
                 </button>
               </div>
-            </div>
+            </details>
 
             <!-- Wheel -->
             <div class="text-center">
@@ -231,7 +253,7 @@
                 </button>
               </div>
               
-              <div id="result" class="mt-8 p-4 bg-gradient-to-r from-purple-900/30 to-pink-900/30 rounded-lg min-h-[60px] flex items-center justify-center">
+              <div id="result" role="status" class="mt-8 p-4 bg-gradient-to-r from-purple-900/30 to-pink-900/30 rounded-lg min-h-[60px] flex items-center justify-center">
                 <p class="text-gray-400">Add options and spin the wheel to see the result!</p>
               </div>
             </div>
@@ -390,6 +412,11 @@
     <script>
       // 默认选项：yes和no
       let options = ['Yes', 'No', 'Yes', 'No', 'Yes', 'No', 'Yes', 'No', 'Yes', 'No', 'Yes', 'No'];
+      const settings = document.getElementById('wheel-options');
+      const narrow = matchMedia('(max-width: 1023px)');
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      settings.open = !narrow.matches;
+      narrow.addEventListener('change', () => { settings.open = !narrow.matches; });
       let isSpinning = false;
       let rotation = 0;
       function escapeLabel(text) {
@@ -492,6 +519,7 @@
         if (options.length < 2) {
           wheel.innerHTML = '<div class="text-gray-400 font-semibold bg-black/70 p-2 rounded">Add at least 2 options</div>';
           spinBtn.disabled = true;
+          settings.open = true;
           return;
         }
 
@@ -505,7 +533,7 @@
         const centerY = 175;
         
         let svgHTML = `
-          <svg width="350" height="350" viewBox="0 0 350 350" style="position: absolute; top: 0; left: 0;">
+          <svg width="100%" height="100%" viewBox="0 0 350 350" style="position: absolute; top: 0; left: 0;">
         `;
         
         for (let i = 0; i < totalOptions; i++) {
@@ -569,12 +597,13 @@
         if (isSpinning || options.length < 2) return;
         
         isSpinning = true;
+        settings.inert = true;
         const spinBtn = document.getElementById('spin-btn');
         const wheel = document.getElementById('wheel');
         const result = document.getElementById('result');
         
         spinBtn.disabled = true;
-        spinBtn.textContent = 'SPINNING...';
+        spinBtn.textContent = '...';
         
         // Random rotation
         const rotations = Math.floor(Math.random() * 5) + 5; // 5-9 rotations
@@ -597,7 +626,9 @@
           `;
           
           // Confetti effect
-          if (window.confetti) {
+          settings.inert = false;
+          if (narrow.matches) result.scrollIntoView({ block: 'nearest', behavior: reduced.matches ? 'instant' : 'smooth' });
+          if (!reduced.matches && window.confetti) {
             confetti({
               particleCount: 100,
               spread: 70,
@@ -608,7 +639,7 @@
           isSpinning = false;
           spinBtn.disabled = false;
           spinBtn.textContent = 'SPIN';
-        }, 4000);
+        }, reduced.matches ? 0 : 4000);
       }
 
       // Event listeners

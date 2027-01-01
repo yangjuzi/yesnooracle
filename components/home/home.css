@@ -210,3 +210,15 @@
 @media (prefers-reduced-motion: reduce) {
   .crystal-ball--overlap { animation: none; }
 }
+
+.result-actions button { min-height: 44px; }
+.related-tools a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; }
+@media (max-width: 767px) {
+  .oracle-hero { padding-top: 80px; min-height: auto; }
+  .oracle-hero h1 { font-size: 26px; line-height: 1.15; }
+  .oracle-hero h1 + p { margin-bottom: 70px; font-size: 15px; line-height: 1.4; }
+  .oracle-hero .crystal-ball--overlap { width: 94px; height: 94px; }
+  .oracle-hero .glow-card { padding-top: 44px; }
+  .oracle-hero textarea { font-size: 16px; scroll-margin-block: 84px; }
+  .result-actions button { padding-inline: 10px; }
+}

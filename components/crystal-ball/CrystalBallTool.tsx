@@ -108,8 +108,9 @@ export default function CrystalBallTool() {
           />
           <button type="submit" disabled={consulting}
             className="crystal-ball mx-auto glow"
-            aria-label="Click the crystal ball to receive your vision" />
+            aria-label="Tap the crystal ball to receive your vision" />
           <div className="crystal-base" />
+          <span className="md:hidden text-sm text-indigo-200">Tap the crystal ball</span>
         </div>
         <button type="submit" disabled={consulting}
           className="mt-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-5 py-3 font-semibold disabled:opacity-60">

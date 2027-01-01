@@ -95,6 +95,13 @@ export default function OracleHero() {
   const [remember, setRemember] = useState(true);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [notice, setNotice] = useState("");
+  useEffect(() => {
+    if (!notice || !notice.endsWith("copied!")) return;
+    const timeout = window.setTimeout(() => setNotice(""), 3000);
+    return () => window.clearTimeout(timeout);
+  }, [notice]);
+
+  const [more, setMore] = useState(false);
   const [preview, setPreview] = useState(false);
   const [includeQuestion, setIncludeQuestion] = useState(false);
   const revision = useRef(0);
@@ -115,6 +122,7 @@ export default function OracleHero() {
     setResult(null);
     setNotice("");
     setIncludeQuestion(false);
+    setMore(false);
     setPreview(false);
     if (focus) {
       inputRef.current?.focus({ preventScroll: true });
@@ -206,6 +214,7 @@ export default function OracleHero() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const current = revision.current;
     setConsulting(true);
+    if (window.matchMedia("(max-width: 767px)").matches) inputRef.current?.blur();
     track("question_submit");
     timer.current = window.setTimeout(async () => {
       timer.current = null;
@@ -284,8 +293,8 @@ export default function OracleHero() {
 
   return (
     <section
-      className="min-h-screen flex items-center justify-center bg-gradient-to-b from-black via-purple-900/20 to-black"
-      style={{ paddingTop: 60 }}
+      className="oracle-hero pt-[60px] min-h-screen flex items-center justify-center bg-gradient-to-b from-black via-purple-900/20 to-black"
+
     >
       <div className="container mx-auto px-4 sm:px-6 py-2 text-center">
         <h1 className="text-4xl md:text-5xl font-cinzel mb-2 bg-gradient-to-r from-purple-400 via-pink-300 to-purple-400 text-transparent bg-clip-text">
@@ -322,6 +331,7 @@ export default function OracleHero() {
         <div className="glow-card relative z-10 w-full bg-white/5 rounded-lg p-4 pt-14">
           <textarea
             ref={inputRef}
+            enterKeyHint="go"
             value={question}
             onChange={(e) => edit(e.target.value)}
             onKeyDown={(e) => {
@@ -341,6 +351,7 @@ export default function OracleHero() {
           <button
             onClick={askOracle}
             disabled={consulting}
+            hidden={Boolean(answer)}
             className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white px-8 py-3 rounded-lg text-lg hover:from-purple-700 hover:to-pink-700 transition shadow-lg hover:shadow-purple-500/20 disabled:opacity-60"
             aria-live="polite"
           >
@@ -363,16 +374,22 @@ export default function OracleHero() {
                 <button className="rounded-lg bg-purple-700 hover:bg-purple-600 px-5 py-3 mb-3" onClick={() => { track("ask_again"); edit("", true); }}>
                   Ask Another Question
                 </button>
-                <label className="block text-sm text-gray-300 mb-3">
-                  <input type="checkbox" checked={includeQuestion} onChange={e => {
+                <label className="flex items-center justify-center gap-2 min-h-[44px] text-sm text-gray-300 mb-3 cursor-pointer">
+                  <input className="w-5 h-5 shrink-0" type="checkbox" checked={includeQuestion} onChange={e => {
                     setIncludeQuestion(e.target.checked);
                     setNotice("");
-                  }} /> Include my question in results I copy, share or save
+                  }} /> Include my question when copying, sharing or saving
                 </label>
-                <p className="text-gray-300 text-sm mb-3">
-                  Share your oracle wisdom:
-                </p>
-                <div className="flex flex-wrap justify-center gap-3">
+                <div className="result-actions flex flex-wrap justify-center gap-2">
+                  <button className="rounded-lg bg-gray-700 px-4 py-2 text-sm" onClick={() => copyToClipboard(false)}>Copy Result</button>
+                  {typeof navigator.share === "function" && (
+                    <button className="rounded-lg bg-purple-700 px-4 py-2 text-sm" onClick={shareResult}>Share Result</button>
+                  )}
+                  <button className="md:hidden rounded-lg bg-gray-700 px-4 py-2 text-sm" aria-expanded={more}
+                    aria-controls="extra-actions" onClick={() => { setMore(!more); setPreview(false); }}>
+                    {more ? "Less" : "More"}
+                  </button>
+                  <div id="extra-actions" className={`${more ? "flex" : "hidden"} md:flex flex-wrap justify-center gap-2`}>
                   <button
                     onClick={shareToTwitter}
                     className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm transition flex items-center gap-2"
@@ -392,20 +409,18 @@ export default function OracleHero() {
                     Facebook
                   </button>
                   <button className="rounded-lg bg-gray-700 px-4 py-2 text-sm" onClick={() => copyToClipboard(true)}>Copy Link</button>
-                  <button className="rounded-lg bg-gray-700 px-4 py-2 text-sm" onClick={() => copyToClipboard(false)}>Copy Result</button>
-                  {typeof navigator.share === "function" && (
-                    <button className="rounded-lg bg-purple-700 px-4 py-2 text-sm" onClick={shareResult}>Share Result</button>
-                  )}
                   <button className="rounded-lg bg-purple-700 px-4 py-2 text-sm" aria-expanded={preview} onClick={() => setPreview(!preview)}>
                     {preview ? "Hide Preview" : "Create Image"}
                   </button>
+                  </div>
                 </div>
                 {preview && result && <ResultCard answer={result.answer} question={includeQuestion ? result.question : ""} />}
                 <p role="status" className="text-sm text-purple-200 mt-2">{notice}</p>
-                <div className="mt-3 flex justify-center gap-4 text-sm text-purple-300">
+                <div className="related-tools mt-3 flex flex-wrap justify-center gap-2 text-sm text-purple-300">
                   <a onClick={() => track("related_tool_click")} href="/coin-flip.html">Coin Flip</a>
                   <a onClick={() => track("related_tool_click")} href="/crystal-ball">Crystal Ball</a>
                   <a onClick={() => track("related_tool_click")} href="/pendulum">Pendulum</a>
+                  <a onClick={() => track("related_tool_click")} href="/8-ball.html">8-Ball</a>
                 </div>
               </div>
             </div>
