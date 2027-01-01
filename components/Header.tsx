@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -11,8 +11,36 @@ const navLinks = [
 export default function Header() {
   const [open, setOpen] = useState(false);
 
+  const header = useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function dismiss(event: Event) {
+      if (event.target instanceof Node && !header.current?.contains(event.target)) setOpen(false);
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpen(false);
+        toggle.current?.focus();
+      }
+    }
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const close = () => setOpen(false);
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", onKey);
+    desktop.addEventListener("change", close);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", onKey);
+      desktop.removeEventListener("change", close);
+    };
+  }, [open]);
+
   return (
-    <header className="fixed w-full top-0 bg-black/80 backdrop-blur-md z-50">
+    <header ref={header} className="fixed w-full top-0 bg-black/80 backdrop-blur-md z-50">
       <nav className="container mx-auto px-6 py-4">
         <div className="flex justify-between items-center">
           <a href="/" className="text-2xl font-cinzel font-bold">Yes No Oracle</a>
@@ -28,6 +56,7 @@ export default function Header() {
 
           {/* Mobile hamburger */}
           <button
+            ref={toggle}
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}

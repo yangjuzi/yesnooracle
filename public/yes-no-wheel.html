@@ -126,6 +126,9 @@
         cursor: not-allowed;
         transform: translate(-50%, -50%);
       }
+      #option-message:not(:empty) { margin: -12px 0 16px; }
+      #back-to-wheel:disabled { opacity: .6; }
+      @media (min-width: 1024px) { #back-to-wheel { display:none; } }
       #wheel-layout > *, #option-input { min-width: 0; }
       #wheel-options summary { cursor: pointer; min-height: 44px; }
       #wheel-options h2 { display: inline; }
@@ -195,7 +198,7 @@
               <div class="flex gap-3 mb-6">
                 <input 
                   type="text" 
-                  id="option-input" 
+                  id="option-input" aria-label="New option" aria-describedby="option-message" enterkeyhint="done"
                   placeholder="Enter an option..." 
                   class="flex-1 bg-black/50 border border-purple-500/30 rounded-lg p-3 focus:outline-none focus:border-purple-400 transition text-white"
                   maxlength="25"
@@ -208,6 +211,7 @@
                 </button>
               </div>
 
+              <p id="option-message" role="status" class="text-sm text-purple-300"></p>
               <div class="mb-6">
                 <h3 class="text-lg font-semibold mb-3">Your Options:</h3>
                 <div id="options-list" class="space-y-2 max-h-[200px] overflow-y-auto">
@@ -237,6 +241,7 @@
                   Add Sample Options
                 </button>
               </div>
+              <button id="back-to-wheel" class="w-full bg-purple-600 rounded-lg">Back to wheel</button>
             </details>
 
             <!-- Wheel -->
@@ -431,21 +436,28 @@
         updateWheel();
       });
 
+      const optionMessage = document.getElementById('option-message');
+      const returnButton = document.getElementById('back-to-wheel');
+      returnButton.addEventListener('click', () => {
+        settings.open = false;
+        const spinButton = document.getElementById('spin-btn');
+        spinButton.focus({ preventScroll: true });
+        spinButton.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'instant' : 'smooth' });
+      });
+
       function addOption() {
         if (isSpinning) return;
         const input = document.getElementById('option-input');
         const option = input.value.trim();
         
-        if (!option) return;
-        if (options.length >= 12) {
-          alert('Maximum 12 options allowed');
+        const error = !option ? 'Enter an option first.' :
+          options.length >= 12 ? 'All 12 slots are full. Clear or remove options first.' :
+          options.includes(option) ? 'That option is already on the wheel.' : '';
+        if (error) {
+          optionMessage.textContent = error;
+          input.focus();
           return;
         }
-        if (options.includes(option)) {
-          alert('Option already exists');
-          return;
-        }
-
         options.push(option);
         input.value = '';
         updateOptionsList();
@@ -497,7 +509,7 @@
         list.innerHTML = Object.entries(optionCounts).map(([option, count]) => `
           <div class="flex items-center justify-between bg-black/30 p-3 rounded">
             <span>${escapeLabel(option)} ${count > 1 ? `(×${count})` : ''}</span>
-            <button onclick="removeAllInstances(options[${options.indexOf(option)}])" class="text-red-400 hover:text-red-300 ml-2">
+            <button aria-label="Remove option" onclick="removeAllInstances(options[${options.indexOf(option)}])" class="text-red-400 hover:text-red-300 ml-2">
               ×
             </button>
           </div>
@@ -512,6 +524,8 @@
       }
 
       function updateWheel() {
+        returnButton.disabled = options.length < 2;
+        optionMessage.textContent = returnButton.disabled ? 'Add at least two options to spin.' : '';
         document.getElementById('result').textContent = '';
         const wheel = document.getElementById('wheel');
         const spinBtn = document.getElementById('spin-btn');
@@ -644,8 +658,8 @@
 
       // Event listeners
       document.getElementById('add-option').addEventListener('click', addOption);
-      document.getElementById('option-input').addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') addOption();
+      document.getElementById('option-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.repeat && !e.isComposing) addOption();
       });
       document.getElementById('clear-options').addEventListener('click', clearOptions);
       document.getElementById('add-sample-options').addEventListener('click', addSampleOptions);

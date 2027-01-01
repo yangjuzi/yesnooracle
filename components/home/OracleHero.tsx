@@ -85,6 +85,12 @@ export default function OracleHero() {
   const [question, setQuestion] = useState("");
   const [result, setResult] = useState<HistoryItem | null>(null);
   const answer = result?.answer;
+  const answerPanel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (result && window.matchMedia("(max-width: 767px)").matches) {
+      answerPanel.current?.scrollIntoView({ block: "nearest" });
+    }
+  }, [result]);
   const [invalid, setInvalid] = useState(false);
   const [cached, setCached] = useState(false);
   const timer = useRef<number | null>(null);
@@ -361,6 +367,8 @@ export default function OracleHero() {
             className={`mt-6 text-2xl font-cinzel ${
               answer ? (answer.startsWith("Yes") ? "text-green-400" : "text-red-400") : "hidden"
             }`}
+            ref={answerPanel}
+            style={{ scrollMarginBottom: 92 }}
             role="region"
             aria-live="polite"
           >
