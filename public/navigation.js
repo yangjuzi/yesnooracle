@@ -17,6 +17,11 @@
     toggle.textContent = open ? '\u00d7' : '\u2630';
   }
   show(false);
+  window.matchMedia('(min-width: 768px)').addEventListener('change', () => show(false));
+  window.addEventListener('pageshow', () => show(false));
+  document.addEventListener('focusin', e => {
+    if (!menu.hidden && !nav.contains(e.target)) show(false);
+  });
   toggle.onclick = () => show(menu.hidden);
   document.addEventListener('click', e => {
     if (!nav.contains(e.target) || e.target.closest('a')) show(false);

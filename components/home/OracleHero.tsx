@@ -497,11 +497,11 @@ export default function OracleHero() {
                   className="w-full text-left bg-white/5 rounded-lg p-3 cursor-pointer hover:bg-white/10 transition"
                 >
                   <div className="flex justify-between items-start">
-                    <div className="flex-1">
+                    <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                       <p className="text-white text-sm font-medium">
                         {item.question}
                       </p>
-                      <div className="flex items-center gap-2 mt-1">
+                      <div className="flex flex-wrap items-center gap-2 mt-1">
                         <span
                           className={`text-xs ${
                             item.answer === "Yes" || item.answer.startsWith("Yes")

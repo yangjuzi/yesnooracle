@@ -126,6 +126,17 @@
         cursor: not-allowed;
         transform: translate(-50%, -50%);
       }
+      #wheel-key:not(:empty) {
+        display: grid;
+        gap: 6px;
+        margin-top: 12px;
+        padding-left: 2rem;
+        list-style: decimal;
+        text-align: left;
+        overflow-wrap: anywhere;
+      }
+      #wheel-key li::marker { color: #d8b4fe; font-weight: bold; }
+      #wheel-key .winner { color: #6ee7b7; font-weight: bold; }
       #option-message:not(:empty) { margin: -12px 0 16px; }
       #back-to-wheel:disabled { opacity: .6; }
       @media (min-width: 1024px) { #back-to-wheel { display:none; } }
@@ -261,6 +272,7 @@
               <div id="result" role="status" class="mt-8 p-4 bg-gradient-to-r from-purple-900/30 to-pink-900/30 rounded-lg min-h-[60px] flex items-center justify-center">
                 <p class="text-gray-400">Add options and spin the wheel to see the result!</p>
               </div>
+              <ol id="wheel-key" aria-label="Wheel options"></ol>
             </div>
           </div>
 
@@ -436,6 +448,7 @@
         updateWheel();
       });
 
+      const wheelKey = document.getElementById('wheel-key');
       const optionMessage = document.getElementById('option-message');
       const returnButton = document.getElementById('back-to-wheel');
       returnButton.addEventListener('click', () => {
@@ -509,7 +522,7 @@
         list.innerHTML = Object.entries(optionCounts).map(([option, count]) => `
           <div class="flex items-center justify-between bg-black/30 p-3 rounded">
             <span>${escapeLabel(option)} ${count > 1 ? `(×${count})` : ''}</span>
-            <button aria-label="Remove option" onclick="removeAllInstances(options[${options.indexOf(option)}])" class="text-red-400 hover:text-red-300 ml-2">
+            <button aria-label="Remove option ${options.indexOf(option) + 1}" onclick="removeAllInstances(options[${options.indexOf(option)}])" class="text-red-400 hover:text-red-300 ml-2">
               ×
             </button>
           </div>
@@ -524,6 +537,7 @@
       }
 
       function updateWheel() {
+        wheelKey.replaceChildren();
         returnButton.disabled = options.length < 2;
         optionMessage.textContent = returnButton.disabled ? 'Add at least two options to spin.' : '';
         document.getElementById('result').textContent = '';
@@ -605,11 +619,24 @@
         
         svgHTML += '</svg>';
         wheel.innerHTML = svgHTML;
+
+        // Leave room at the outer rim and between adjacent labels.
+        const labels = Array.from(wheel.querySelectorAll('svg text'));
+        const available = Math.min(174, 2 * 92 * Math.sin(Math.PI / totalOptions) - 6);
+        if (labels.some(label => label.getComputedTextLength() > available)) {
+          labels.forEach((label, index) => {
+            label.textContent = String(index + 1);
+            const item = document.createElement('li');
+            item.textContent = options[index];
+            wheelKey.append(item);
+          });
+        }
       }
 
       function spin() {
         if (isSpinning || options.length < 2) return;
         
+        wheelKey.querySelector('.winner')?.classList.remove('winner');
         isSpinning = true;
         settings.inert = true;
         const spinBtn = document.getElementById('spin-btn');
@@ -640,6 +667,7 @@
           `;
           
           // Confetti effect
+          wheelKey.children[index]?.classList.add('winner');
           settings.inert = false;
           if (narrow.matches) result.scrollIntoView({ block: 'nearest', behavior: reduced.matches ? 'instant' : 'smooth' });
           if (!reduced.matches && window.confetti) {
