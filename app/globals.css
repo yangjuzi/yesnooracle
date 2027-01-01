@@ -21,4 +21,11 @@ body {
   input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: max(16px, 1rem); }
   button:enabled:active { filter: brightness(.84); }
   html { scroll-padding-top: 84px; }
+  header:has(nav button[aria-expanded="true"]) {
+    max-height: 100vh;
+    max-height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
 }

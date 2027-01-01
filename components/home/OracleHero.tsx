@@ -112,6 +112,7 @@ export default function OracleHero() {
   const [includeQuestion, setIncludeQuestion] = useState(false);
   const revision = useRef(0);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const submitRef = useRef<HTMLButtonElement>(null);
 
   const cancel = useCallback(() => {
     revision.current++;
@@ -146,6 +147,34 @@ export default function OracleHero() {
     return () => window.removeEventListener("use-question", handler);
   }, [edit]);
 
+  // A phone keyboard can shrink the visual viewport without resizing the page.
+  const fitQuestion = useCallback(() => {
+    const field = inputRef.current;
+    const submit = submitRef.current;
+    if (!field || !submit) return;
+    const viewport = window.visualViewport;
+    if (document.activeElement !== field || !window.matchMedia("(max-width: 767px)").matches ||
+        (viewport && viewport.scale !== 1)) {
+      field.style.removeProperty("max-height");
+      return;
+    }
+    const height = viewport?.height ?? window.innerHeight;
+    const top = viewport?.offsetTop ?? 0;
+    const safeTop = top + 84;
+    const available = height - 84 - submit.offsetHeight - 32;
+    field.style.maxHeight = Math.max(54, available) + "px";
+    const fieldTop = field.getBoundingClientRect().top;
+    const bottom = submit.hidden ? field.getBoundingClientRect().bottom : submit.getBoundingClientRect().bottom;
+    const delta = Math.min(fieldTop - safeTop, Math.max(0, bottom - top - height + 8));
+    if (Math.abs(delta) >= 1) window.scrollBy({top: delta, behavior: "instant"});
+  }, []);
+
+  useEffect(() => {
+    const viewport = window.visualViewport ?? window;
+    viewport.addEventListener("resize", fitQuestion);
+    return () => viewport.removeEventListener("resize", fitQuestion);
+  }, [fitQuestion]);
+
   // Auto-grow textarea: 2 rows idle, up to ~6 rows, then internal scroll
   useEffect(() => {
     const el = inputRef.current;
@@ -154,7 +183,8 @@ export default function OracleHero() {
     // +2 compensates for the textarea's 1px top/bottom borders (box-sizing:
     // border-box), otherwise scrollHeight > clientHeight shows a scrollbar
     el.style.height = Math.min(el.scrollHeight + 2, 168) + "px";
-  }, [question]);
+    fitQuestion();
+  }, [question, result, fitQuestion]);
 
   // Load daily question + history on mount
   useEffect(() => {
@@ -337,6 +367,7 @@ export default function OracleHero() {
         <div className="glow-card relative z-10 w-full bg-white/5 rounded-lg p-4 pt-14">
           <textarea
             ref={inputRef}
+            onFocus={() => requestAnimationFrame(fitQuestion)}
             enterKeyHint="go"
             value={question}
             onChange={(e) => edit(e.target.value)}
@@ -355,6 +386,7 @@ export default function OracleHero() {
           />
           {invalid && <p id="question-error" role="alert" className="mb-3 text-pink-300">Please enter a question first.</p>}
           <button
+            ref={submitRef}
             onClick={askOracle}
             disabled={consulting}
             hidden={Boolean(answer)}
