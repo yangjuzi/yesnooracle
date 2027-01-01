@@ -1,7 +1,12 @@
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 export default function ResultCard({ answer, question }: { answer: string; question: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const preview = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    preview.current?.scrollIntoView({ block: "nearest" });
+  }, []);
+
   useLayoutEffect(() => {
     const ctx = canvas.current!.getContext("2d");
     if (!ctx) return;
@@ -56,8 +61,8 @@ export default function ResultCard({ answer, question }: { answer: string; quest
   }
 
   return (
-    <div className="mt-4">
-      <canvas ref={canvas} width={1080} height={1080} className="mx-auto w-full max-w-xs rounded-xl" role="img" aria-label={question ? question + " — " + answer : answer} />
+    <div ref={preview} className="mt-4 scroll-mb-4">
+      <canvas ref={canvas} width={1080} height={1080} className="mx-auto block w-full max-w-xs rounded-xl result-canvas" role="img" aria-label={question ? question + " — " + answer : answer} />
       <button className="mt-3 rounded-lg bg-purple-700 px-4 py-3" onClick={download}>Download PNG</button>
     </div>
   );

@@ -222,3 +222,7 @@
   .oracle-hero textarea { font-size: 16px; scroll-margin-block: 84px; }
   .result-actions button { padding-inline: 10px; }
 }
+
+@media (max-height: 520px) {
+  .oracle-hero .result-canvas { max-width: clamp(120px, 100dvh - 180px, 320px); }
+}

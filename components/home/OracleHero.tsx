@@ -100,10 +100,17 @@ export default function OracleHero() {
   );
   const [remember, setRemember] = useState(true);
   const [history, setHistory] = useState<HistoryItem[]>([]);
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState<{
+    message: string;
+    manual?: "link" | "result";
+    temporary?: boolean;
+  } | null>(null);
+  const feedback = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!notice || !notice.endsWith("copied!")) return;
-    const timeout = window.setTimeout(() => setNotice(""), 3000);
+    if (!notice) return;
+    feedback.current?.scrollIntoView({ block: "nearest" });
+    if (!notice.temporary) return;
+    const timeout = window.setTimeout(() => setNotice(null), 3000);
     return () => window.clearTimeout(timeout);
   }, [notice]);
 
@@ -127,7 +134,7 @@ export default function OracleHero() {
     setQuestion(value);
     setInvalid(false);
     setResult(null);
-    setNotice("");
+    setNotice(null);
     setIncludeQuestion(false);
     setMore(false);
     setPreview(false);
@@ -301,21 +308,24 @@ export default function OracleHero() {
     try {
       await navigator.clipboard.writeText(linkOnly ? url : text + " " + url);
       track(linkOnly ? "copy_link" : "copy_result");
-      if (current === revision.current) setNotice(linkOnly ? "Link copied!" : "Result copied!");
+      if (current === revision.current) setNotice({ message: linkOnly ? "Link copied!" : "Result copied!", temporary: true });
     } catch {
-      if (current === revision.current) setNotice("Copy failed. Please select and copy manually.");
+      if (current === revision.current) setNotice({
+        message: "Automatic copy unavailable. Select the text below and choose Copy.",
+        manual: linkOnly ? "link" : "result",
+      });
     }
   };
 
   const shareResult = async () => {
     track("share_click");
     const current = revision.current;
-    setNotice("");
+    setNotice(null);
     try {
       await navigator.share({ title: "Yes No Oracle", text, url });
     } catch (error) {
       if (current === revision.current && (error as Error).name !== "AbortError")
-        setNotice("Sharing unavailable. Try Copy Result instead.");
+        setNotice({ message: "Sharing unavailable. Try Copy Result instead." });
     }
   };
 
@@ -417,7 +427,7 @@ export default function OracleHero() {
                 <label className="flex items-center justify-center gap-2 min-h-[44px] text-sm text-gray-300 mb-3 cursor-pointer">
                   <input className="w-5 h-5 shrink-0" type="checkbox" checked={includeQuestion} onChange={e => {
                     setIncludeQuestion(e.target.checked);
-                    setNotice("");
+                    setNotice(null);
                   }} /> Include my question when copying, sharing or saving
                 </label>
                 <div className="result-actions flex flex-wrap justify-center gap-2">
@@ -449,13 +459,26 @@ export default function OracleHero() {
                     Facebook
                   </button>
                   <button className="rounded-lg bg-gray-700 px-4 py-2 text-sm" onClick={() => copyToClipboard(true)}>Copy Link</button>
-                  <button className="rounded-lg bg-purple-700 px-4 py-2 text-sm" aria-expanded={preview} onClick={() => setPreview(!preview)}>
+                  <button className="rounded-lg bg-purple-700 px-4 py-2 text-sm" aria-expanded={preview} onClick={() => { setNotice(null); setPreview(!preview); }}>
                     {preview ? "Hide Preview" : "Create Image"}
                   </button>
                   </div>
                 </div>
+                <div ref={feedback} className="scroll-mb-4">
+                  <p role="status" className="text-sm text-purple-200 mt-2">{notice?.message}</p>
+                  {notice?.manual && (
+                    <textarea
+                      readOnly
+                      aria-label={notice.manual === "link" ? "Link to copy" : "Result to copy"}
+                      rows={notice.manual === "link" ? 2 : 4}
+                      value={notice.manual === "link" ? url : text + " " + url}
+                      onFocus={e => e.currentTarget.select()}
+                      onClick={e => e.currentTarget.select()}
+                      className="mt-2 w-full rounded-lg bg-black/50 p-3 text-white"
+                    />
+                  )}
+                </div>
                 {preview && result && <ResultCard answer={result.answer} question={includeQuestion ? result.question : ""} />}
-                <p role="status" className="text-sm text-purple-200 mt-2">{notice}</p>
                 <div className="related-tools mt-3 flex flex-wrap justify-center gap-2 text-sm text-purple-300">
                   <a onClick={() => track("related_tool_click")} href="/coin-flip.html">Coin Flip</a>
                   <a onClick={() => track("related_tool_click")} href="/crystal-ball">Crystal Ball</a>
