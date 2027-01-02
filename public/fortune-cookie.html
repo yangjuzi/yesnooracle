@@ -58,9 +58,7 @@
           <h1 class="text-4xl md:text-6xl font-cinzel mb-8 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 text-transparent bg-clip-text">
             🥠 Fortune Cookie 🥠
           </h1>
-          <p class="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto">
-            Crack open a virtual fortune cookie to receive ancient wisdom and guidance for your journey ahead
-          </p>
+          <p class="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto">Open a cookie for a short message. Read it aloud, keep it to yourself or use it to start a conversation.</p>
         </div>
 
         <!-- Main Tool -->
@@ -264,7 +262,14 @@
     <section class="py-24 bg-gradient-to-b from-black via-amber-900/20 to-black">
       <div class="container mx-auto px-6">
         <div class="max-w-4xl mx-auto">
-          <h2 class="text-3xl md:text-4xl font-cinzel text-center mb-12 text-amber-300">
+          <section class="mb-12 text-gray-300 leading-relaxed">
+          <h2 class="text-2xl font-semibold text-white mb-4">Three ways to read a fortune with friends</h2>
+          <p class="mb-4"><strong>At a reunion</strong> — “An old story has a second narrator. Ask for their version.” Pick a shared memory, like the day everyone missed the train. Let someone else tell it first. Which detail had you forgotten?</p>
+          <p class="mb-4"><strong>Over a quiet breakfast</strong> — “The smallest thing on your desk may be the loudest thing on your mind.” Look around before opening your inbox. A receipt might remind you to return a purchase. Give that errand a time or let it go.</p>
+          <p class="mb-4"><strong>At a writing group</strong> — “A spare key is about to become the main character.” Give everyone five minutes to write the scene behind that line. Read the endings aloud and see how many different doors the key opened.</p>
+          <p class="mb-4">These three slips are in the cookie jar. Your next click may turn up a different one. If you want a question everyone can answer in turn, try the truth option in <a class="underline text-purple-300" href="/truth-or-dare.html">Truth or Dare</a>.</p>
+        </section>
+        <h2 class="text-3xl md:text-4xl font-cinzel text-center mb-12 text-amber-300">
             Frequently Asked Questions
           </h2>
           
@@ -420,6 +425,9 @@
 
     <script>
       const fortunes = [
+        "An old story has a second narrator. Ask for their version.",
+        "The smallest thing on your desk may be the loudest thing on your mind.",
+        "A spare key is about to become the main character.",
         "The best time to plant a tree was 20 years ago. The second best time is now.",
         "Your future is created by what you do today, not tomorrow.",
         "The only way to do great work is to love what you do.",
@@ -489,7 +497,7 @@
               fortuneDisplay.classList.remove('hidden');
               
               // Trigger confetti
-              confetti({
+              window.confetti?.({
                 particleCount: 100,
                 spread: 70,
                 origin: { y: 0.6 },

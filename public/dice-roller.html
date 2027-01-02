@@ -185,9 +185,7 @@
           <h1 class="text-4xl md:text-5xl font-cinzel mb-6 bg-gradient-to-r from-purple-400 via-pink-300 to-purple-400 text-transparent bg-clip-text">
             🎲 Dice Roller
           </h1>
-          <p class="text-xl text-gray-300 max-w-2xl mx-auto">
-            Roll virtual dice for games, decisions, and random number generation. Choose from various dice types and customize your rolls.
-          </p>
+          <p class="text-xl text-gray-300 max-w-2xl mx-auto">Choose a die size and roll up to ten dice together. Check the individual faces or use the total to move a piece.</p>
         </div>
 
         <!-- Dice Selection -->
@@ -306,7 +304,14 @@
 
         <!-- FAQ Section -->
         <div class="max-w-4xl mx-auto mb-16">
-          <h2 class="text-3xl font-cinzel text-center mb-8 text-purple-400">Frequently Asked Questions</h2>
+          <section class="mb-12 text-gray-300 leading-relaxed">
+          <h2 class="text-2xl font-semibold text-white mb-4">Why seven beats twelve on two dice</h2>
+          <p class="mb-4">Set the count to two and choose D6. The first die has six faces and the second has six, giving 36 equally likely ordered pairs. A total of 12 needs two sixes. A total of 7 can come from 1 + 6, 2 + 5, 3 + 4 or any of those pairs in reverse.</p>
+          <p class="mb-4">That gives 7 a chance of 6 in 36 and 12 a chance of 1 in 36. If your board gives a bonus on 7, expect it about six times as often as a bonus on 12 over many turns.</p>
+          <p class="mb-4"><strong>Try a race to 30</strong> — Each player starts at zero. On your turn, roll two D6 and move by the total. If you would pass 30, stay put. The first player to land exactly on 30 wins.</p>
+          <p class="mb-4">Watch the last few spaces. From 29 you need a 1, which two dice cannot produce. Agree before you start that anyone within six spaces switches to one D6. For a game where every move from 2 through 12 should be equally likely, <a class="underline text-purple-300" href="/random-number.html">generate a single number in that range</a>.</p>
+        </section>
+        <h2 class="text-3xl font-cinzel text-center mb-8 text-purple-400">Frequently Asked Questions</h2>
           <div class="space-y-6">
             <div class="bg-white/5 p-6 rounded-lg">
               <h3 class="text-xl font-semibold mb-3 text-green-400">Are the dice rolls truly random?</h3>
@@ -509,7 +514,7 @@
           
           // Confetti for high rolls
           if (currentDiceType === 20 && results.includes(20)) {
-            confetti({
+            window.confetti?.({
               particleCount: 100,
               spread: 70,
               origin: { y: 0.6 }

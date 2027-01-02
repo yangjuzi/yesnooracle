@@ -63,7 +63,7 @@
           <h1 class="text-4xl md:text-5xl font-cinzel text-center mb-4 bg-gradient-to-r from-purple-400 via-pink-300 to-purple-400 text-transparent bg-clip-text">
             Random Number Generator
           </h1>
-          <p class="text-center text-lg text-gray-400 mb-12">Your Tool for Unbiased Numerical Selection</p>
+          <p class="text-center text-lg text-gray-400 mb-12">Pick a range of whole numbers and decide whether the same number can win twice.</p>
           
           <div class="bg-white/5 p-8 rounded-lg mb-8">
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4 items-end">
@@ -373,7 +373,14 @@
     <section class="py-24 bg-gradient-to-b from-black via-blue-900/10 to-black">
       <div class="container mx-auto px-6">
         <div class="max-w-4xl mx-auto">
-          <h2 class="text-3xl md:text-4xl font-cinzel text-center mb-12 text-blue-300">
+          <section class="mb-12 text-gray-300 leading-relaxed">
+          <h2 class="text-2xl font-semibold text-white mb-4">Draw three tickets from a box of 80</h2>
+          <p class="mb-4">Number the tickets 1 through 80. Set the minimum to 1, maximum to 80 and count to 3. Turn off duplicates and generate once. Both endpoints count, so starting at zero would add a ticket nobody owns.</p>
+          <p class="mb-4">Each ticket has a 1 in 80 chance of appearing first and a 3 in 80 chance of appearing anywhere in the draw. After the first pick, only 79 tickets remain eligible. If one person holds two tickets, that person could still win twice.</p>
+          <p class="mb-4">For one prize per person, remove duplicate entrants first and <a class="underline text-purple-300" href="/draw-lots.html">draw lots by name</a>. For numbered tickets with gaps, assign consecutive row numbers to the valid tickets and draw those rows.</p>
+          <p class="mb-4"><strong>Try a distribution experiment</strong> — Use 1 through 6, allow duplicates and generate 60 numbers. Count the sixes. Ten is the expected count, but getting eight or twelve is ordinary. Compare that with <a class="underline text-purple-300" href="/dice-roller.html">rolling two dice</a>, where the middle totals occur more often.</p>
+        </section>
+        <h2 class="text-3xl md:text-4xl font-cinzel text-center mb-12 text-blue-300">
             Frequently Asked Questions
           </h2>
           

@@ -346,8 +346,9 @@ export default function Home() {
                 All Decision Making Tools
               </h2>
               <p className="text-base text-gray-300 max-w-3xl mx-auto">
-                Explore our complete collection of decision-making tools, from
-                simple yes/no answers to complex analytical frameworks
+                For a quick answer, press the <a className="underline text-purple-300" href="/yes-no-button">Yes No Button</a>.
+                {" "}If friends are watching, spin the <a className="underline text-purple-300" href="/yes-no-wheel.html">Yes No Wheel</a> together.
+                {" "}For a reply that might ask you to try again, shake the <a className="underline text-purple-300" href="/8-ball.html">Magic 8 Ball</a>.
               </p>
             </div>
 

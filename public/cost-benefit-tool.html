@@ -63,9 +63,7 @@
           </h1>
           
           <div class="max-w-4xl mx-auto text-center mb-12 sm:mb-16">
-            <p class="text-lg sm:text-xl text-gray-300 mb-4">
-              Welcome to our advanced Cost-Benefit Analysis (CBA) tool. CBA is a systematic process that businesses and individuals use to measure the financial viability of a decision.
-            </p>
+            <p class="text-lg sm:text-xl text-gray-300 mb-4">Enter the upfront purchase once, then add recurring costs and benefits at the frequency you actually pay or receive them. Use the year-by-year breakdown to check your totals.</p>
             <p class="text-base text-gray-400">
               By rigorously quantifying all potential costs and benefits, you can make data-driven choices, moving beyond gut feelings to see the true bottom-line impact. Our tool helps you calculate key financial metrics like Net Present Value (NPV) and Return on Investment (ROI) to evaluate your project with financial clarity.
             </p>
@@ -387,7 +385,15 @@
 
           <!-- Help Section -->
           <div class="bg-white/5 backdrop-blur-lg rounded-lg p-6 sm:p-8">
-            <h2 class="text-xl sm:text-2xl font-cinzel mb-6 text-center">Quick Reference Guide</h2>
+            <section class="mb-12 text-gray-300 leading-relaxed">
+          <h2 class="text-2xl font-semibold text-white mb-4">Would a label printer pay for itself in two years?</h2>
+          <p class="mb-4">A small shop pays $90 a month to have shipping labels printed. A printer costs $600 upfront and supplies would cost $30 a month. The shop expects to keep it for two years.</p>
+          <p class="mb-4"><strong>Try it above</strong> — Select 2 Years, enter 600 for Initial Investment and set the discount rate to 0% to check the arithmetic. Add supplies as a monthly cost of 30 and avoided printing bills as a monthly benefit of 90. Choose All Years for both and calculate.</p>
+          <p class="mb-4"><strong>Year 1</strong> — Printing in-house saves $60 a month. Twelve months save $720. After the $600 purchase the shop is $120 ahead. The purchase breaks even after ten months.</p>
+          <p class="mb-4"><strong>Year 2</strong> — There is no second purchase. Another $720 brings the net benefit to $840. You can cross-check it by subtracting $1,320 in total costs from $2,160 in avoided bills.</p>
+          <p class="mb-4">What if orders slow down? At $55 in avoided bills and the same $30 supply cost, the shop saves just $25 a month. It takes all 24 months to recover $600. If downtime also matters, <a class="underline text-purple-300" href="/decision-matrix.html">compare reliability and price separately</a>.</p>
+        </section>
+        <h2 class="text-xl sm:text-2xl font-cinzel mb-6 text-center">Quick Reference Guide</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <h3 class="font-semibold mb-3 text-purple-400">Key Metrics</h3>
@@ -621,7 +627,7 @@
       function calculateAnalysis() {
         const timePeriod = parseInt(document.getElementById('time-period').value);
         const initialInvestment = parseFloat(document.getElementById('initial-investment').value) || 0;
-        const discountRate = parseFloat(document.getElementById('discount-rate').value) / 100 || 0.1;
+        const discountRate = Number(document.getElementById('discount-rate').value || 10) / 100;
         
         // Calculate yearly cash flows
         const yearlyData = [];
