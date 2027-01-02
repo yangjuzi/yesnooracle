@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "check:seo": "node scripts/check-seo.mjs",
     "start": "next start",
     "build:public-css": "tailwindcss -c tailwind.public.config.ts -i tw-public-input.css -o public/tw.css --minify"
   },

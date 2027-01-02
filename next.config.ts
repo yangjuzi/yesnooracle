@@ -2,10 +2,19 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   async redirects() {
-    // 301 permanent redirects: old .html URLs -> clean Next.js routes.
-    // Only add entries here for pages that have been converted to React.
-    // Unconverted pages keep being served from public/*.html as-is.
     return [
+      // Origin fallback. The CDN must also handle www before connecting via TLS.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www[.]yesnooracle[.]dev" }],
+        destination: "https://yesnooracle.dev/:path*",
+        permanent: true,
+      },
+      {
+        source: "/decision-wheel-tool.html",
+        destination: "/yes-no-wheel.html",
+        permanent: true,
+      },
       { source: "/index.html", destination: "/", permanent: true },
       { source: "/pendulum.html", destination: "/pendulum", permanent: true },
       {
